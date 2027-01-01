@@ -5,10 +5,10 @@
 {% block full_bleed_hero %}
 <section class="studio-hero" id="studioHero">
   <div class="studio-hero-contours"></div>
-  <div class="container position-relative">
-    <div class="row align-items-center g-4 g-lg-5">
+  <div class="studio-hero-inner">
+    <div class="row align-items-center g-4 g-xl-5">
       <!-- Left Side: Editorial Copy + Quick Search + Compact Metric Strip -->
-      <div class="col-lg-6">
+      <div class="col-lg-5">
         <div class="studio-eyebrow">
           <i class="bi bi-compass studio-eyebrow-icon"></i>
           <span>Architectural GIS &amp; Terrain Discovery // Western Ghats</span>
@@ -21,11 +21,11 @@
         </h1>
 
         <p class="studio-hero-sub">
-          Precision architectural GIS land discovery and terrain intelligence for Kuttikkanam, Kerala.
-          Inspect elevation, slope gradients, KSDMA hazard safety, and live OSRM road connectivity before you invest.
+          From raw highland land to your finished dream home — verify elevation, slope safety, KSDMA hazards,
+          and live OSRM road routes before you invest.
         </p>
 
-        <!-- Inline Quick-Search Bar (filters Survey No. / Location & scrolls smoothly to live map) -->
+        <!-- Inline Quick-Search Bar (smoothly scrolls down to live map & filters) -->
         <form class="studio-search-shell" id="heroSearchForm" method="get" action="#mapExplorer">
           <i class="bi bi-geo-alt text-secondary flex-shrink-0"></i>
           <input type="text" name="survey" id="heroSearchInput" value="{{ filters.survey|default:filters.q }}"
@@ -56,81 +56,123 @@
         </div>
       </div>
 
-      <!-- Right Side: Zero-Lag Pure CSS 3D Isometric Terrain Card -->
-      <div class="col-lg-6">
-        <div class="studio-3d-viewport" id="studio3dViewport">
-          <div class="studio-3d-scene" id="studio3dScene">
-            <div class="studio-terrain-layer">
-              <img src="{% static 'img/kuttikkanam-terrain-3d.png' %}?v=7.0"
-                   alt="3D Isometric Kuttikkanam Terrain Model"
-                   class="studio-terrain-img"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-              <div class="studio-terrain-fallback" style="display:none;"></div>
-            </div>
+      <!-- Right Side: Zero-Lag 4-Scene Animated Product Storyboard -->
+      <div class="col-lg-7">
+        <div class="sb-wrapper" id="sbWrapper">
+          <div class="sb-stage" id="sbStage" data-scene="1">
+            <div class="sb-corner-tag" id="sbCornerTag">SCENE 01 / 04 • PIN &amp; LOCATE</div>
 
-            <!-- Floating Pin Callout -->
-            <div class="studio-badge-3d studio-badge-pin">
-              <span class="studio-dot-gold"></span>
-              <span class="studio-mono" style="font-size:0.63rem;color:#f4f6f5;">KUTTIKKANAM • 1,124M</span>
-            </div>
+            <div class="sb-camera">
+              <!-- Base Frame: Raw Kuttikkanam Terrain -->
+              <img src="{% static 'img/kuttikkanam-terrain-3d.png' %}?v=9.0"
+                   alt="Kuttikkanam raw highland terrain"
+                   class="sb-img sb-img-raw">
 
-            <!-- Floating Telemetry Badge 1 -->
-            <div class="studio-badge-3d studio-badge-slope">
-              <div class="studio-badge-label">Slope Metric //</div>
-              <div class="studio-badge-value">8.4° <span style="color:#28b485;">(BUILD-SAFE)</span></div>
-              <svg width="132" height="22" viewBox="0 0 132 22" class="mt-1">
-                <defs>
-                  <linearGradient id="slopeFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#e09153" stop-opacity="0.45"/>
-                    <stop offset="100%" stop-color="#e09153" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path d="M2 18 Q38 15 66 9 T130 5 L130 22 L2 22 Z" fill="url(#slopeFill)"/>
-                <path d="M2 18 Q38 15 66 9 T130 5" fill="none" stroke="#e09153" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Morph Frame: Built Kerala Highland Villa (fallback SVG hidden if image loads) -->
+              <img src="{% static 'img/kuttikkanam_3d_villa.png' %}?v=9.0"
+                   alt="Finished Kerala Highland Villa"
+                   class="sb-img sb-img-villa"
+                   onerror="this.style.display='none'; document.getElementById('sbVillaSvgFallback').classList.remove('d-none');">
+
+              <!-- Graceful Fallback Architectural Villa Overlay (only shown if PNG missing) -->
+              <svg id="sbVillaSvgFallback" class="sb-img sb-img-villa d-none" viewBox="0 0 640 400">
+                <g transform="translate(260,115)">
+                  <polygon points="60,28 118,58 60,88 2,58" fill="#d97742" stroke="#fde047" stroke-width="1.5"/>
+                  <polygon points="10,60 60,85 60,118 10,93" fill="#f4f6f5"/>
+                  <polygon points="110,60 60,85 60,118 110,93" fill="#cbd5e1"/>
+                  <rect x="26" y="76" width="16" height="16" rx="2" fill="#facc15" opacity="0.9"/>
+                  <rect x="78" y="76" width="16" height="16" rx="2" fill="#facc15" opacity="0.8"/>
+                </g>
               </svg>
-            </div>
 
-            <!-- Floating Telemetry Badge 2 -->
-            <div class="studio-badge-3d studio-badge-elev">
-              <div class="studio-badge-label">Elevation //</div>
-              <div class="studio-badge-value">1,124M AMSL</div>
-              <svg width="118" height="20" viewBox="0 0 118 20" class="mt-1">
-                <rect x="2" y="13" width="5" height="6" rx="1" fill="#64748b"/>
-                <rect x="11" y="10" width="5" height="9" rx="1" fill="#64748b"/>
-                <rect x="20" y="12" width="5" height="7" rx="1" fill="#94a3b8"/>
-                <rect x="29" y="8" width="5" height="11" rx="1" fill="#94a3b8"/>
-                <rect x="38" y="6" width="5" height="13" rx="1" fill="#e09153"/>
-                <rect x="47" y="4" width="5" height="15" rx="1" fill="#e09153"/>
-                <rect x="56" y="7" width="5" height="12" rx="1" fill="#28b485"/>
-                <rect x="65" y="9" width="5" height="10" rx="1" fill="#28b485"/>
-                <rect x="74" y="11" width="5" height="8" rx="1" fill="#94a3b8"/>
-                <rect x="83" y="8" width="5" height="11" rx="1" fill="#94a3b8"/>
-                <rect x="92" y="10" width="5" height="9" rx="1" fill="#64748b"/>
-                <rect x="101" y="12" width="5" height="7" rx="1" fill="#64748b"/>
+              <!-- Scene 3: Glowing Wireframe Construction Grid -->
+              <div class="sb-wireframe-grid"></div>
+
+              <!-- Scene 4: Celebration Glow & Subtle Sparkles -->
+              <div class="sb-celebrate-glow"></div>
+              <span class="sb-spark sb-spark-1"></span>
+              <span class="sb-spark sb-spark-2"></span>
+              <span class="sb-spark sb-spark-3"></span>
+              <span class="sb-spark sb-spark-4"></span>
+
+              <!-- Scene 2: Animated SVG Glowing Road Routes -->
+              <svg class="sb-route-svg" viewBox="0 0 640 400" preserveAspectRatio="none">
+                <!-- Route to Hospital (left) -->
+                <path class="sb-route-path" d="M320,164 C280,152 225,172 182,138 S142,114 118,108"
+                      stroke="#38bdf8" stroke-width="3.2" stroke-dasharray="7 6"/>
+                <!-- Route to School (right) -->
+                <path class="sb-route-path" d="M320,164 C368,158 418,176 462,134 S502,108 525,102"
+                      stroke="#28b485" stroke-width="3.2" stroke-dasharray="7 6"/>
+                <!-- Destination Dots -->
+                <circle class="sb-route-path" cx="118" cy="108" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                <circle class="sb-route-path" cx="525" cy="102" r="5" fill="#28b485" stroke="#ffffff" stroke-width="2"/>
               </svg>
-            </div>
 
-            <!-- Floating Telemetry Badge 3 -->
-            <div class="studio-badge-3d studio-badge-safety">
-              <div class="studio-badge-label">Safety Rating //</div>
-              <div class="studio-badge-value d-flex align-items-center gap-2">
-                <span class="studio-dot-emerald"></span>
-                <span>KSDMA COMPLIANT</span>
+              <!-- Scene 1 & 2: Dropping Terracotta-Gold Plot Pin -->
+              <div class="sb-pin-drop">
+                <div class="sb-pin-ring"></div>
+                <div class="sb-pin-core"></div>
               </div>
             </div>
 
-            <!-- Subtle Architectural Compass Rose -->
-            <div class="studio-compass d-none d-sm-block">
-              <svg width="56" height="56" viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(244,246,245,0.28)" stroke-width="1"/>
-                <path d="M32 6 L36 28 L32 32 L28 28 Z" fill="#e09153"/>
-                <path d="M32 58 L36 36 L32 32 L28 36 Z" fill="rgba(244,246,245,0.35)"/>
-                <path d="M6 32 L28 28 L32 32 L28 36 Z" fill="rgba(244,246,245,0.35)"/>
-                <path d="M58 32 L36 28 L32 32 L36 36 Z" fill="rgba(244,246,245,0.35)"/>
-                <text x="32" y="4" fill="#f4f6f5" font-size="6" text-anchor="middle" font-family="JetBrains Mono">N</text>
-              </svg>
-              <div class="studio-mono" style="font-size:0.56rem;color:rgba(244,246,245,0.5);">9°35'N 76°58'E</div>
+            <!-- Scene 1 Overlay Pill -->
+            <div class="sb-chip sb-chip-gold sb-s1-pill">
+              <i class="bi bi-geo-alt-fill text-warning me-1"></i>
+              Plot Selected • <strong>Kuttikkanam (1,124m)</strong>
             </div>
+
+            <!-- Scene 2 Overlay Pills -->
+            <div class="sb-chip sb-s2-hosp" style="border-color:rgba(56,189,248,0.55);">
+              <i class="bi bi-hospital text-info me-1"></i>Hospital <strong>1.4 km</strong>
+            </div>
+            <div class="sb-chip sb-chip-emerald sb-s2-sch">
+              <i class="bi bi-mortarboard text-success me-1"></i>School <strong>0.9 km</strong>
+            </div>
+            <div class="sb-chip sb-s2-meta">
+              <span><i class="bi bi-cloud-sun text-warning me-1"></i>22.4°C Clear</span>
+              <span class="opacity-50">|</span>
+              <span><i class="bi bi-graph-up text-info me-1"></i>Slope 8.4° (Safe)</span>
+              <span class="opacity-50">|</span>
+              <span style="color:#6ee7b7;"><i class="bi bi-shield-check me-1"></i>KSDMA Verified</span>
+            </div>
+
+            <!-- Scene 3 Overlay Card -->
+            <div class="sb-chip sb-chip-gold sb-s3-card">
+              <div class="d-flex justify-content-between align-items-center small">
+                <span><i class="bi bi-building-up text-warning me-1"></i>Building Suitability</span>
+                <strong style="color:#6ee7b7;">94 / 100</strong>
+              </div>
+              <div class="sb-prog-track"><div class="sb-prog-fill"></div></div>
+            </div>
+
+            <!-- Scene 4 Celebration Badge -->
+            <div class="sb-chip sb-s4-badge">
+              <i class="bi bi-stars text-warning me-1"></i>
+              <strong>Dream Home Built</strong> — Happy Customer • <span style="color:#6ee7b7;">100% Verified Land</span>
+            </div>
+          </div>
+
+          <!-- Minimal 4-Step Interactive Timeline Controls -->
+          <div class="sb-timeline">
+            <button type="button" class="sb-step active" data-target="1">
+              <span class="sb-step-label">01 Locate</span>
+              <span class="sb-step-bar"></span>
+            </button>
+            <button type="button" class="sb-step" data-target="2">
+              <span class="sb-step-label">02 Routes &amp; Climate</span>
+              <span class="sb-step-bar"></span>
+            </button>
+            <button type="button" class="sb-step" data-target="3">
+              <span class="sb-step-label">03 Build</span>
+              <span class="sb-step-bar"></span>
+            </button>
+            <button type="button" class="sb-step" data-target="4">
+              <span class="sb-step-label">04 Happy Buyer</span>
+              <span class="sb-step-bar"></span>
+            </button>
+            <button type="button" class="sb-play-btn" id="sbPlayToggle" title="Pause / Play Storyboard" aria-label="Pause or play animation">
+              <i class="bi bi-pause-fill" id="sbPlayIcon"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -363,43 +405,78 @@
     }, 60);
   });
 
-  // Zero-lag 60fps CSS 3D Mouse-Parallax Tilt (disabled automatically on touch devices)
-  (function init3DTerrainParallax() {
-    const hero = document.getElementById("studioHero");
-    const scene = document.getElementById("studio3dScene");
-    if (!hero || !scene || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  // Cursor spotlight glow on Hero
+  const heroEl = document.getElementById("studioHero");
+  if (heroEl && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    heroEl.addEventListener("mousemove", (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+      heroEl.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    }, { passive: true });
+  }
 
-    let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null;
+  // 4-Scene Auto-Playing Product Storyboard Controller (3.5s/scene, 14s loop)
+  (function initStoryboard() {
+    const wrapper = document.getElementById("sbWrapper");
+    const stage = document.getElementById("sbStage");
+    const tag = document.getElementById("sbCornerTag");
+    const steps = Array.from(document.querySelectorAll(".sb-step"));
+    const playBtn = document.getElementById("sbPlayToggle");
+    const playIcon = document.getElementById("sbPlayIcon");
+    if (!stage || !steps.length) return;
 
-    function animate() {
-      curX += (targetX - curX) * 0.1;
-      curY += (targetY - curY) * 0.1;
-      scene.style.transform = `rotateY(${curX.toFixed(2)}deg) rotateX(${curY.toFixed(2)}deg)`;
-      if (Math.abs(targetX - curX) > 0.02 || Math.abs(targetY - curY) > 0.02) {
-        rafId = requestAnimationFrame(animate);
-      } else {
-        rafId = null;
-      }
+    const LABELS = {
+      1: "SCENE 01 / 04 • PIN & LOCATE",
+      2: "SCENE 02 / 04 • LIVE ROUTES & CLIMATE",
+      3: "SCENE 03 / 04 • CONSTRUCT & MORPH",
+      4: "SCENE 04 / 04 • READY TO MOVE",
+    };
+
+    let current = 1;
+    let paused = false;
+    let timer = null;
+
+    function goToScene(num) {
+      current = num;
+      stage.setAttribute("data-scene", String(num));
+      tag.textContent = LABELS[num] || "";
+      steps.forEach((btn) => {
+        const isActive = Number(btn.dataset.target) === num;
+        btn.classList.remove("active");
+        // Force animation restart for the linear progress bar
+        if (isActive) {
+          void btn.offsetWidth;
+          btn.classList.add("active");
+        }
+      });
     }
 
-    hero.addEventListener("mousemove", (e) => {
-      const rect = hero.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / rect.width) * 100;
-      const py = ((e.clientY - rect.top) / rect.height) * 100;
-      hero.style.setProperty("--mx", `${px.toFixed(1)}%`);
-      hero.style.setProperty("--my", `${py.toFixed(1)}%`);
-      const nx = px / 100 - 0.5;
-      const ny = py / 100 - 0.5;
-      targetX = nx * 12;
-      targetY = -ny * 9;
-      if (!rafId) rafId = requestAnimationFrame(animate);
-    }, { passive: true });
+    function scheduleNext() {
+      clearTimeout(timer);
+      if (paused) return;
+      timer = setTimeout(() => {
+        goToScene(current >= 4 ? 1 : current + 1);
+        scheduleNext();
+      }, 3500);
+    }
 
-    hero.addEventListener("mouseleave", () => {
-      targetX = 0;
-      targetY = 0;
-      if (!rafId) rafId = requestAnimationFrame(animate);
+    steps.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        goToScene(Number(btn.dataset.target));
+        scheduleNext();
+      });
     });
+
+    playBtn?.addEventListener("click", () => {
+      paused = !paused;
+      wrapper.classList.toggle("is-paused", paused);
+      playIcon.className = paused ? "bi bi-play-fill" : "bi bi-pause-fill";
+      if (paused) clearTimeout(timer);
+      else scheduleNext();
+    });
+
+    goToScene(1);
+    scheduleNext();
   })();
 
   // Existing Working Kuttikkanam Leaflet Map & On-Demand Live Location Inspector
@@ -514,7 +591,7 @@
     });
   }
 
-  async function drawRouteTo(originLat, originLng, destLat, destLng, name, color = "#0f5132", btnEl = null) {
+  async function drawRouteTo(originLat, originLng, destLat, destLng, name, color = "#e09153", btnEl = null) {
     document.querySelectorAll(".gb-poi-btn.active").forEach((b) => b.classList.remove("active"));
     if (btnEl) btnEl.classList.add("active");
     routePill.innerHTML = `<i class="bi bi-hourglass-split me-1"></i>Calculating road route to ${name}...`;
@@ -574,6 +651,42 @@
         ? `${data.weather.temperature_c}°C • ${data.weather.condition}`
         : "Unavailable";
 
+      // Compute instant preliminary Buildability Score (0–100) from real DEM slope, elev, town & hospital access
+      const slopeVal = data.slope_deg;
+      let slopePts = slopeVal == null ? 24 : (slopeVal <= 8 ? 45 : (slopeVal <= 14 ? 36 : (slopeVal <= 20 ? 24 : 10)));
+      const elevVal = data.elevation_m;
+      let elevPts = elevVal == null ? 11 : (elevVal >= 960 && elevVal <= 1160 ? 15 : 11);
+      const townKm = data.town && data.town.effective_km != null ? data.town.effective_km : 3.5;
+      let townPts = townKm <= 2 ? 20 : (townKm <= 4 ? 15 : (townKm <= 7 ? 10 : 6));
+      const nearestHosp = data.pois && data.pois.hospital && data.pois.hospital[0];
+      const hospKm = nearestHosp ? nearestHosp.straight_km : 4.5;
+      let hospPts = hospKm <= 1.5 ? 20 : (hospKm <= 3 ? 15 : (hospKm <= 5 ? 10 : 6));
+      const buildScore = Math.max(0, Math.min(100, Math.round(slopePts + elevPts + townPts + hospPts)));
+      const gaugeColor = buildScore >= 78 ? "#28b485" : (buildScore >= 58 ? "#e09153" : "#ef4444");
+      const verdict = buildScore >= 78
+        ? "Ideal for Highland Villa"
+        : (buildScore >= 58 ? "Moderate Slope — Retaining Wall Advised" : "Steep Terrain — Caution");
+      const circ = 2 * Math.PI * 26;
+      const targetOffset = circ * (1 - buildScore / 100);
+
+      const gaugeHtml = `
+        <div class="gb-build-gauge-card insp-anim">
+          <div class="gb-gauge-center">
+            <svg class="gb-gauge-svg" viewBox="0 0 64 64">
+              <circle class="gb-gauge-track" cx="32" cy="32" r="26"></circle>
+              <circle class="gb-gauge-fill" id="buildGaugeRing" cx="32" cy="32" r="26"
+                      stroke="${gaugeColor}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${circ.toFixed(2)}"></circle>
+            </svg>
+            <div class="gb-gauge-num">${buildScore}</div>
+          </div>
+          <div style="min-width:0;">
+            <div class="gb-metric-label">Preliminary Buildability</div>
+            <div class="fw-bold small" style="color:${gaugeColor};line-height:1.25;">${verdict}</div>
+            <div class="text-muted" style="font-size:0.69rem;">Slope ${slopeVal ?? "—"}° • Town ${townKm} km • Hosp ${hospKm} km</div>
+          </div>
+        </div>
+      `;
+
       const tabHtml = Object.entries(CATEGORY_META).map(([key, meta]) => {
         const count = ((data.pois && data.pois[key]) || []).length;
         return `
@@ -587,6 +700,7 @@
 
       inspBody.innerHTML = `
         <div class="insp-anim">${plotBlock}</div>
+        ${gaugeHtml}
         <div class="row g-2 mb-2 insp-anim insp-anim-d1">
           <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Elevation (DEM)</div><div class="gb-metric-value">${data.elevation_m ?? "—"} m</div></div></div>
           <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Est. Slope</div><div class="gb-metric-value">${data.slope_deg ?? "—"}°</div></div></div>
@@ -624,8 +738,18 @@
           document.querySelectorAll("#poiCategoryTabs .gb-poi-tab").forEach((t) => t.classList.remove("active"));
           tab.classList.add("active");
           activeCategory = tab.dataset.cat;
-          renderSelectedCategoryList();
+          requestAnimationFrame(() => {
+        const ring = document.getElementById("buildGaugeRing");
+        if (ring) ring.style.strokeDashoffset = targetOffset.toFixed(2);
+      });
+
+      renderSelectedCategoryList();
         });
+      });
+
+      requestAnimationFrame(() => {
+        const ring = document.getElementById("buildGaugeRing");
+        if (ring) ring.style.strokeDashoffset = targetOffset.toFixed(2);
       });
 
       renderSelectedCategoryList();

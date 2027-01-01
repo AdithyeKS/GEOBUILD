@@ -426,6 +426,57 @@ hr { border-color: var(--gb-border-strong); opacity: 1; }
   white-space: nowrap;
 }
 
+/* Animated Buildability Score Radial Gauge */
+.gb-build-gauge-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 0.75rem;
+}
+
+.gb-gauge-svg {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.gb-gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.11);
+  stroke-width: 6;
+}
+
+.gb-gauge-fill {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gb-gauge-center {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+}
+
+.gb-gauge-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: var(--gb-ink);
+}
+
 /* Staggered fade-in for Inspector content */
 @keyframes inspFadeUp {
   from { opacity: 0; transform: translateY(10px); }
