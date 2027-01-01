@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — GeoBuild{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="fw-bold mb-0"><i class="bi bi-shield-check text-success me-2"></i>Admin Control Panel</h3>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary btn-sm">Users</a>
+    <a href="{% url 'admin_agents' %}" class="btn btn-outline-success btn-sm">Agents ({{ stats.pending_agents }})</a>
+    <a href="{% url 'admin_plots' %}" class="btn btn-outline-success btn-sm">Plots ({{ stats.pending_plots }})</a>
+    <a href="{% url 'admin_hazards' %}" class="btn btn-outline-danger btn-sm">Hazard Layers</a>
+    <a href="{% url 'admin_rules' %}" class="btn btn-outline-primary btn-sm">Suitability Rules</a>
+    <a href="{% url 'admin_legal' %}" class="btn btn-outline-dark btn-sm">Demo Legal</a>
+    <a href="{% url 'admin_activity' %}" class="btn btn-outline-secondary btn-sm">Activity</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Total Users</div><div class="fs-4 fw-bold">{{ stats.total_users }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Pending Agents</div><div class="fs-4 fw-bold text-warning">{{ stats.pending_agents }}</div><div class="small text-muted">{{ stats.approved_agents }} approved</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Pending / Approved Plots</div><div class="fs-4 fw-bold text-success">{{ stats.pending_plots }} / {{ stats.approved_plots }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Enquiries / Reviews</div><div class="fs-4 fw-bold">{{ stats.total_enquiries }} / {{ stats.total_reviews }}</div></div></div>
+</div>
+
+<!-- ML K-Means Panel -->
+<div class="gb-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h5 class="fw-bold mb-1"><i class="bi bi-cpu text-primary me-2"></i>K-Means ML Clustering Dashboard</h5>
+      <div class="small text-muted">Metadata persisted in <code>media/ml/ml_metadata.json</code> (core MySQL schema remains strictly 13 tables).</div>
+    </div>
+    <form method="post" action="{% url 'admin_retrain_ml' %}" class="d-flex gap-2 align-items-center">
+      {% csrf_token %}
+      <label class="small mb-0">Clusters (k):</label>
+      <input type="number" name="k" value="{{ ml_meta.k|default:3 }}" min="2" max="5" class="form-control form-control-sm" style="width:70px;">
+      <button type="submit" class="btn btn-gb btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Retrain K-Means ML Model</button>
+    </form>
+  </div>
+  {% if ml_meta %}
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><div class="p-2 bg-light rounded small"><div class="text-muted">Silhouette Score</div><strong class="fs-5 text-primary">{{ ml_meta.silhouette_score|default:"N/A" }}</strong></div></div>
+      <div class="col-md-3"><div class="p-2 bg-light rounded small"><div class="text-muted">Samples / k</div><strong class="fs-5">{{ ml_meta.n_samples }} / {{ ml_meta.k }}</strong></div></div>
+      <div class="col-md-6"><div class="p-2 bg-light rounded small"><div class="text-muted">Last Trained</div><strong>{{ ml_meta.trained_at }}</strong></div></div>
+    </div>
+    <div class="row g-2">
+      {% for c in ml_meta.clusters %}
+        <div class="col-md-4">
+          <div class="border rounded p-2 small h-100">
+            <div class="fw-bold">Cluster {{ c.cluster_id }}: {{ c.cluster_name }}</div>
+            <div class="text-muted">{{ c.description }}</div>
+            <span class="badge bg-primary-subtle text-primary-emphasis mt-1">{{ c.plot_count }} plot(s)</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-muted small">Model not trained yet.</div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="gb-card p-3 h-100">
+      <div class="d-flex justify-content-between mb-2">
+        <h6 class="fw-bold mb-0">Pending Agent Verifications</h6>
+        <a href="{% url 'admin_agents' %}" class="small">Manage All</a>
+      </div>
+      {% for a in pending_agents %}
+        <div class="border-bottom py-2 small d-flex justify-content-between">
+          <div><strong>{{ a.display_name }}</strong><br><span class="text-muted">{{ a.service_area_name }}</span></div>
+          <a href="{% url 'admin_agents' %}" class="btn btn-sm btn-outline-success py-0 align-self-center">Review</a>
+        </div>
+      {% empty %}
+        <div class="text-muted small py-3">No pending agents.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="gb-card p-3 h-100">
+      <div class="d-flex justify-content-between mb-2">
+        <h6 class="fw-bold mb-0">Pending Land Approvals</h6>
+        <a href="{% url 'admin_plots' %}?status=PENDING" class="small">Manage All</a>
+      </div>
+      {% for p in pending_plots %}
+        <div class="border-bottom py-2 small d-flex justify-content-between">
+          <div><strong>{{ p.title }}</strong><br><span class="text-muted">Blk {{ p.block_number }} / Sy {{ p.survey_number }}</span></div>
+          <a href="{% url 'admin_plots' %}?status=PENDING" class="btn btn-sm btn-outline-success py-0 align-self-center">Review</a>
+        </div>
+      {% empty %}
+        <div class="text-muted small py-3">No pending plots.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Verify Agents — Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h4 class="fw-bold mb-0">Agent / Agency Verification Queue</h4>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Admin</a>
+</div>
+{% for a in agents %}
+  <div class="gb-card p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+      <div>
+        <h6 class="fw-bold mb-0">{{ a.display_name }}</h6>
+        <div class="small text-muted">{{ a.user.email }} • {{ a.user.phone }} • Area: {{ a.service_area_name }} ({{ a.service_lat }}, {{ a.service_lng }})</div>
+        <div class="small text-muted">Plots: {{ a.plot_count }} • Avg Rating: {{ a.avg_rating|floatformat:2|default:"—" }} ({{ a.review_count }})</div>
+      </div>
+      <div class="text-end">
+        <span class="badge {% if a.verification_status == 'APPROVED' %}badge-approved{% elif a.verification_status == 'REJECTED' %}badge-rejected{% else %}badge-pending{% endif %}">
+          {{ a.get_verification_status_display }}
+        </span><br>
+        <a href="{% url 'protected_id_proof' a.agent_id %}" target="_blank" class="btn btn-outline-primary btn-sm mt-2">
+          <i class="bi bi-file-earmark-lock me-1"></i>Inspect ID Proof
+        </a>
+      </div>
+    </div>
+    <form method="post" class="row g-2 align-items-center">
+      {% csrf_token %}
+      <input type="hidden" name="agent_id" value="{{ a.agent_id }}">
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="APPROVED" {% if a.verification_status == 'APPROVED' %}selected{% endif %}>Approve</option>
+          <option value="CORRECTION" {% if a.verification_status == 'CORRECTION' %}selected{% endif %}>Request Correction</option>
+          <option value="REJECTED" {% if a.verification_status == 'REJECTED' %}selected{% endif %}>Reject</option>
+        </select>
+      </div>
+      <div class="col-md-7">
+        <input type="text" name="admin_remarks" value="{{ a.admin_remarks|default:'' }}" class="form-control form-control-sm" placeholder="Admin remarks / correction instructions...">
+      </div>
+      <div class="col-md-2"><button type="submit" class="btn btn-gb btn-sm w-100">Update</button></div>
+    </form>
+  </div>
+{% empty %}
+  <div class="gb-card p-4 text-center text-muted">No agent applications found.</div>
+{% endfor %}
+{% endblock %}

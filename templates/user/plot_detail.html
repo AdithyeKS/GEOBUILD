@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ plot.title }} — GeoBuild{% endblock %}
+{% block content %}
+<!-- Header -->
+<div class="gb-page-top d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <a href="{% url 'home' %}" class="text-decoration-none small text-success fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Kuttikkanam Explorer</a>
+    <h2 class="fw-bold mb-1 mt-1" style="letter-spacing:-0.02em;">{{ plot.title }}</h2>
+    <div class="text-muted small">
+      <i class="bi bi-geo-alt-fill text-success me-1"></i>{{ PILOT_DISTRICT }} District • {{ PILOT_TALUK }} Taluk • {{ plot.village }} Village
+      • Block <strong>{{ plot.block_number }}</strong> / Survey <strong>{{ plot.survey_number }}</strong>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'compare_plots' %}?ids={{ plot.plot_id }}" class="btn btn-outline-gb btn-sm px-3"><i class="bi bi-columns-gap me-1"></i>Compare</a>
+    <a href="{% url 'plot_pdf_report' plot.plot_id %}" class="btn btn-gb btn-sm px-3"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF Report</a>
+  </div>
+</div>
+
+<!-- Plain-Language "At a Glance" Summary for Everyday Buyers -->
+<div class="gb-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="fw-bold mb-0"><i class="bi bi-stars text-success me-2"></i>Property At a Glance</h6>
+    <span class="small text-muted">Easy-to-read summary for buyers</span>
+  </div>
+  <div class="row g-2">
+    {% for item in plain_summary %}
+      <div class="col-md-4 col-sm-6">
+        <div class="border rounded-3 p-2 h-100 bg-white">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge badge-{{ item.tone }}"><i class="bi {{ item.icon }}"></i></span>
+            <span class="small fw-semibold text-muted">{{ item.label }}</span>
+          </div>
+          <div class="fw-bold small text-dark">{{ item.value }}</div>
+          <div class="text-muted" style="font-size:0.75rem;">{{ item.note }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Main Left Column -->
+  <div class="col-lg-8">
+    <!-- Photos & Description -->
+    <div class="gb-card p-3 mb-4">
+      {% if plot.images.all %}
+        <div class="row g-2">
+          {% for img in plot.images.all %}
+            <div class="{% if forloop.first %}col-12{% else %}col-4{% endif %}">
+              <img src="{{ img.image_path.url }}" class="img-fluid rounded-3 w-100" style="max-height:{% if forloop.first %}380px{% else %}140px{% endif %};object-fit:cover;" alt="Plot photo">
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="bg-light rounded-3 p-5 text-center text-muted">
+          <i class="bi bi-image fs-1 d-block mb-2"></i>No photos uploaded for this listing yet.
+        </div>
+      {% endif %}
+      <h6 class="fw-bold mt-3 mb-1">About This Land</h6>
+      <p class="text-secondary mb-0">{{ plot.description }}</p>
+    </div>
+
+    <!-- Interactive Plot Map & On-Demand Nearby Amenities / Road Routing -->
+    <div class="gb-card p-3 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="bi bi-map-fill text-success me-2"></i>Location Map &amp; Nearby Place Routes</h6>
+          <div class="small text-muted">Select a category below and click any place to see the exact road route &amp; driving time from this plot.</div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-gb btn-sm" id="plotSatBtn"><i class="bi bi-globe-asia-australia me-1"></i>Satellite Close-Up</button>
+          <a href="{{ street_view_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i class="bi bi-street-view me-1"></i>360° View</a>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="gb-map-frame">
+            <div id="detailMap" style="height:370px;width:100%;"></div>
+            <div id="detailRoutePill" class="gb-route-pill d-none"></div>
+            <div class="gb-map-floating-tools">
+              <button type="button" class="btn btn-sm d-none" id="detailClearRoute"><i class="bi bi-x-circle me-1"></i>Clear Route</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5 d-flex flex-column">
+          <div class="gb-poi-tabs mb-2" id="detailPoiTabs">
+            <button type="button" class="gb-poi-tab active" data-cat="hospital"><i class="bi bi-hospital"></i><span>Hospitals</span></button>
+            <button type="button" class="gb-poi-tab" data-cat="school"><i class="bi bi-mortarboard"></i><span>Schools</span></button>
+            <button type="button" class="gb-poi-tab" data-cat="market"><i class="bi bi-shop"></i><span>Markets</span></button>
+            <button type="button" class="gb-poi-tab" data-cat="transit"><i class="bi bi-bus-front"></i><span>Transit</span></button>
+          </div>
+          <div id="detailPoiList" style="max-height:295px;overflow-y:auto;">
+            <div class="text-center text-muted small py-4">
+              <div class="spinner-border spinner-border-sm text-success me-1"></div>Finding nearby places around this plot...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Purpose Suitability Analysis -->
+    <div class="gb-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-check text-success me-2"></i>What Can You Build Here? (5-Category Suitability)</h5>
+        {% if analysis and analysis.cluster %}
+          <span class="badge bg-primary-subtle text-primary-emphasis border px-2 py-2">
+            <i class="bi bi-cpu me-1"></i>ML Cluster {{ analysis.cluster.cluster_id }}: {{ analysis.cluster.cluster_name }}
+          </span>
+        {% endif %}
+      </div>
+      <div class="gb-disclaimer mb-3"><i class="bi bi-exclamation-triangle me-1"></i>{{ SUITABILITY_DISCLAIMER }}</div>
+
+      <div class="btn-group flex-wrap mb-3" role="group" id="suitabilityTabs">
+        {% for rule in rules %}
+          <button type="button"
+            class="btn btn-sm {% if rule.category == selected_cat %}btn-gb{% else %}btn-outline-gb{% endif %}"
+            data-cat="{{ rule.category }}">
+            {{ rule.get_category_display }}
+          </button>
+        {% endfor %}
+      </div>
+      <div id="suitabilityPanel"></div>
+    </div>
+
+    <!-- Detailed Technical Metrics (Collapsible/Secondary for Buyers Who Want Numbers) -->
+    {% if analysis %}
+    <div class="gb-card p-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-sliders text-success me-2"></i>Detailed Technical &amp; Climate Readings</h6>
+      <div class="row g-2 small">
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Elevation (DEM)</div><div class="gb-metric-value">{{ analysis.elevation_m|default:"N/A" }} m</div></div></div>
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Slope (DEM Est.)</div><div class="gb-metric-value">{{ analysis.slope_deg|default:"N/A" }}°</div></div></div>
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Annual Rainfall</div><div class="gb-metric-value">{{ analysis.annual_rainfall_mm|default:"N/A" }} mm</div></div></div>
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Nearest Road</div><div class="gb-metric-value">{{ analysis.nearest_road_dist_m|default:"—" }} m</div></div></div>
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Nearest Stream</div><div class="gb-metric-value">{{ analysis.nearest_river_dist_m|default:"—" }} m</div></div></div>
+        <div class="col-6 col-md-4"><div class="gb-metric-tile"><div class="gb-metric-label">Town Distance</div><div class="gb-metric-value">{{ analysis.nearest_town_dist_km|default:"—" }} km</div></div></div>
+        <div class="col-12"><div class="gb-metric-tile"><div class="gb-metric-label">Soil Type</div><div class="gb-metric-value">{{ analysis.soil_type }}</div></div></div>
+      </div>
+      {% if hazard_checks %}
+        <div class="mt-3">
+          <div class="small fw-semibold mb-1">KSDMA Hazard Layer Checks</div>
+          {% for hc in hazard_checks %}
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+              <span>{{ hc.layer.name }} ({{ hc.layer.get_layer_type_display }})</span>
+              <span class="badge {% if hc.detected_risk_level == 'LOW' %}badge-low{% elif hc.detected_risk_level == 'MODERATE' %}badge-moderate{% else %}badge-high{% endif %}">{{ hc.detected_risk_level }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sticky Column: Pricing, Booking, Legal & Weather -->
+  <div class="col-lg-4">
+    <!-- Prominent Pricing & Booking / Enquiry Card -->
+    <div class="gb-card p-4 mb-4 border-success" style="border-width:1.5px;">
+      <div class="small text-muted fw-semibold text-uppercase">Total Plot Price</div>
+      <div class="fs-2 fw-bold text-success mb-1">₹{{ plot.total_price|floatformat:0|intcomma }}</div>
+      <div class="d-flex justify-content-between text-muted small border-bottom pb-3 mb-3">
+        <span>Area: <strong>{{ plot.area_cents }} cents</strong></span>
+        <span>Rate: <strong>₹{{ plot.price_per_cent|floatformat:0|intcomma }} / cent</strong></span>
+      </div>
+
+      <h6 class="fw-bold mb-2"><i class="bi bi-calendar-check text-success me-2"></i>Book Site Visit / Send Enquiry</h6>
+      {% if user.is_authenticated %}
+        {% if plot.status == 'APPROVED' %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-2">{{ enquiry_form.message }}</div>
+            <button type="submit" class="btn btn-gb w-100 fw-semibold">
+              <i class="bi bi-send me-1"></i>Book / Send Enquiry to Agent
+            </button>
+          </form>
+        {% else %}
+          <div class="alert alert-secondary small mb-0">This listing is currently marked <strong>{{ plot.get_status_display }}</strong>.</div>
+        {% endif %}
+      {% else %}
+        <p class="small text-muted mb-3">Browse freely without an account. Log in when you're ready to contact the verified agent or book a site visit.</p>
+        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-gb w-100 fw-semibold">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Book / Send Enquiry to Agent
+        </a>
+        <div class="text-center small text-muted mt-2">New buyer? <a href="{% url 'register_user' %}" class="text-success fw-semibold">Create free account</a></div>
+      {% endif %}
+
+      <hr class="my-3">
+      <div class="d-flex align-items-center gap-2 small">
+        <i class="bi bi-patch-check-fill text-success fs-4"></i>
+        <div>
+          <div class="fw-bold">{{ plot.agent.display_name }}</div>
+          <div class="text-muted">Verified Agent • {{ plot.agent.service_area_name }}</div>
+        </div>
+      </div>
+      {% if plot.agent.user.phone %}
+        <div class="small mt-2 text-muted"><i class="bi bi-telephone me-1"></i>{{ plot.agent.user.phone }}</div>
+      {% endif %}
+      {% if plot.supporting_document %}
+        <a href="{{ plot.supporting_document.url }}" target="_blank" class="btn btn-light border btn-sm w-100 mt-3">
+          <i class="bi bi-paperclip me-1"></i>View Supporting Document
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Demo Legal Check + Ente Bhoomi -->
+    <div class="gb-card p-3 mb-4">
+      <h6 class="fw-bold mb-2"><i class="bi bi-file-earmark-check text-success me-2"></i>Legal Registry Check</h6>
+      <div class="mb-2"><span class="badge bg-{{ legal.badge }} fs-6">{{ legal.label }}</span></div>
+      <p class="small text-muted mb-2">{{ legal.details }}</p>
+      <div class="gb-disclaimer small mb-2"><strong>{{ DEMO_LEGAL_DISCLAIMER }}</strong> — Always verify official records.</div>
+      <a href="{{ ENTE_BHOOMI_URL }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm w-100">
+        <i class="bi bi-box-arrow-up-right me-1"></i>Verify on Ente Bhoomi
+      </a>
+    </div>
+
+    <!-- Live Weather -->
+    <div class="gb-card p-3">
+      <h6 class="fw-bold mb-2"><i class="bi bi-cloud-sun text-primary me-2"></i>Live Weather at Plot</h6>
+      {% if live_weather.ok %}
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fs-3 fw-bold">{{ live_weather.temperature_c }}°C</span>
+          <span class="badge bg-info-subtle text-info-emphasis">{{ live_weather.condition }}</span>
+        </div>
+        <div class="small text-muted">Humidity: <strong>{{ live_weather.humidity_pct }}%</strong> • Wind: <strong>{{ live_weather.wind_kmh }} km/h</strong></div>
+      {% else %}
+        <div class="small text-muted">{{ live_weather.error }}</div>
+      {% endif %}
+      {% if analysis and analysis.climate_summary.avg_max_temp_c %}
+        <hr class="my-2">
+        <div class="small text-muted">
+          <strong class="text-dark">1-Year ERA5 Summary:</strong><br>
+          Avg Max/Min: {{ analysis.climate_summary.avg_max_temp_c }}°C / {{ analysis.climate_summary.avg_min_temp_c }}°C<br>
+          Annual Rain: {{ analysis.climate_summary.annual_rainfall_mm }} mm
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const plotLat = {{ plot.latitude }};
+  const plotLng = {{ plot.longitude }};
+  const map = createLockedKuttikkanamMap("detailMap", plotLat, plotLng, 15);
+  const detailRouteGroup = createRouteLayerGroup(map);
+  L.marker([plotLat, plotLng]).addTo(map)
+    .bindPopup("<strong>{{ plot.title|escapejs }}</strong>").openPopup();
+
+  const detailRoutePill = document.getElementById("detailRoutePill");
+  const detailClearRoute = document.getElementById("detailClearRoute");
+  const detailPoiList = document.getElementById("detailPoiList");
+  const CATEGORY_COLORS = { hospital: "#dc2626", school: "#2563eb", market: "#0f5132", transit: "#7c3aed" };
+  let detailPois = null;
+  let detailActiveCat = "hospital";
+
+  document.getElementById("plotSatBtn").addEventListener("click", () => {
+    switchMapToSatellite(map, plotLat, plotLng, 19);
+  });
+
+  detailClearRoute.addEventListener("click", () => {
+    detailRouteGroup.clearLayers();
+    detailRoutePill.classList.add("d-none");
+    detailClearRoute.classList.add("d-none");
+    document.querySelectorAll("#detailPoiList .gb-poi-btn.active").forEach((b) => b.classList.remove("active"));
+  });
+
+  function renderDetailPoiList() {
+    if (!detailPois) return;
+    const items = detailPois[detailActiveCat] || [];
+    if (!items.length) {
+      detailPoiList.innerHTML = '<div class="border rounded-3 p-3 text-center text-muted small bg-light">No places found in this category.</div>';
+      return;
+    }
+    const color = CATEGORY_COLORS[detailActiveCat] || "#0f5132";
+    detailPoiList.innerHTML = items.map((p) => `
+      <button type="button" class="gb-poi-btn" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${p.name.replace(/"/g, '&quot;')}" data-color="${color}">
+        <div class="me-2" style="min-width:0;">
+          <div class="fw-semibold small text-truncate">${p.name}</div>
+          <div class="text-muted" style="font-size:0.71rem;">${p.category}</div>
+        </div>
+        <div class="text-end flex-shrink-0">
+          <span class="badge bg-light text-dark border d-block mb-1">${p.straight_km} km</span>
+          <span class="gb-route-cta">Route →</span>
+        </div>
+      </button>
+    `).join("");
+
+    detailPoiList.querySelectorAll(".gb-poi-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        detailPoiList.querySelectorAll(".gb-poi-btn.active").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const name = btn.dataset.name;
+        const dLat = parseFloat(btn.dataset.lat);
+        const dLng = parseFloat(btn.dataset.lng);
+        detailRoutePill.innerHTML = `<i class="bi bi-hourglass-split me-1"></i>Loading route to ${name}...`;
+        detailRoutePill.classList.remove("d-none");
+        const resp = await fetch(`/api/route/?from_lat=${plotLat}&from_lng=${plotLng}&to_lat=${dLat}&to_lng=${dLng}`);
+        const rt = await resp.json();
+        if (rt.ok) {
+          drawGoogleStyleRoute(map, detailRouteGroup, rt, name, dLat, dLng, btn.dataset.color);
+          detailRoutePill.innerHTML = `<div class="fw-bold"><i class="bi bi-sign-turn-right-fill text-info me-1"></i>${name}</div><div class="small">${rt.distance_km} km • ~${rt.duration_min} min drive</div>`;
+          detailClearRoute.classList.remove("d-none");
+        }
+      });
+    });
+  }
+
+  document.querySelectorAll("#detailPoiTabs .gb-poi-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("#detailPoiTabs .gb-poi-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      detailActiveCat = tab.dataset.cat;
+      renderDetailPoiList();
+    });
+  });
+
+  // Load nearby POIs for this plot (strictly on-demand routing — NO auto route drawn)
+  fetch(`/api/location-insights/?lat=${plotLat}&lng=${plotLng}`)
+    .then((r) => r.json())
+    .then((d) => {
+      if (d.ok) {
+        detailPois = d.pois;
+        renderDetailPoiList();
+      } else {
+        detailPoiList.innerHTML = '<div class="small text-muted p-2">Could not load nearby places.</div>';
+      }
+    })
+    .catch(() => {
+      detailPoiList.innerHTML = '<div class="small text-muted p-2">Nearby place service unavailable right now.</div>';
+    });
+
+  // Interactive 5-Category Suitability Switcher
+  const suitabilityData = {{ suitability_json|safe }};
+  let activeCat = "{{ selected_cat }}";
+
+  function statusBadge(status) {
+    if (status === "PASS") return '<span class="badge badge-pass">PASS</span>';
+    if (status === "WARNING") return '<span class="badge badge-warning-soft">WARNING</span>';
+    return '<span class="badge badge-fail">FAIL</span>';
+  }
+
+  function renderSuitability(cat) {
+    const info = suitabilityData[cat];
+    const panel = document.getElementById("suitabilityPanel");
+    if (!info) {
+      panel.innerHTML = '<div class="text-muted small">No evaluation data available.</div>';
+      return;
+    }
+    const rows = (info.checklist || []).map((c) => `
+      <tr>
+        <td class="fw-semibold">${c.criterion}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td>${c.points} / ${c.max_points}</td>
+        <td class="text-muted">${c.detail}</td>
+      </tr>
+    `).join("");
+
+    panel.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <h6 class="fw-bold mb-0">${info.label}</h6>
+          <div class="small text-muted">${info.reference_guideline}</div>
+        </div>
+        <div class="text-end">
+          <span class="fs-4 fw-bold me-2">${info.score}/100</span>
+          ${statusBadge(info.rating)}
+        </div>
+      </div>
+      <div class="progress mb-3" style="height:10px;">
+        <div class="progress-bar ${info.rating === 'PASS' ? 'bg-success' : (info.rating === 'WARNING' ? 'bg-warning' : 'bg-danger')}"
+             style="width:${info.score}%"></div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-light"><tr><th>Criterion</th><th>Status</th><th>Score</th><th>Plain Explanation</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.querySelectorAll("#suitabilityTabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#suitabilityTabs button").forEach((b) => {
+        b.classList.remove("btn-gb");
+        b.classList.add("btn-outline-gb");
+      });
+      btn.classList.add("btn-gb");
+      btn.classList.remove("btn-outline-gb");
+      renderSuitability(btn.dataset.cat);
+    });
+  });
+
+  renderSuitability(activeCat);
+</script>
+{% endblock %}

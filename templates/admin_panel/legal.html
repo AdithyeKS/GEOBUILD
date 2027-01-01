@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Demo Legal Registry — Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h4 class="fw-bold mb-0">Demo Legal Registry CRUD</h4>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="gb-disclaimer mb-3"><strong>{{ DEMO_LEGAL_DISCLAIMER }}</strong> — Used for simulated survey checks alongside the external Ente Bhoomi link.</div>
+
+<div class="gb-card p-3 mb-4">
+  <h6 class="fw-bold mb-2">{% if editing %}Edit Record{% else %}Add Sample Legal Record{% endif %}</h6>
+  <form method="post" class="row g-2 align-items-end">
+    {% csrf_token %}
+    {% if editing %}<input type="hidden" name="record_id" value="{{ editing.record_id }}">{% endif %}
+    <div class="col-md-2"><label class="form-label small">Village</label>{{ form.village }}</div>
+    <div class="col-md-2"><label class="form-label small">Block No.</label>{{ form.block_number }}</div>
+    <div class="col-md-2"><label class="form-label small">Survey No.</label>{{ form.survey_number }}</div>
+    <div class="col-md-3"><label class="form-label small">Case Details</label>{{ form.case_details }}</div>
+    <div class="col-md-1"><div class="form-check mb-2">{{ form.has_active_case }} <label class="form-check-label small">Dispute</label></div></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-gb btn-sm w-100">Save</button></div>
+    {% if form.errors %}<div class="col-12 text-danger small">{{ form.errors }}</div>{% endif %}
+  </form>
+</div>
+
+<div class="gb-card p-3">
+  <table class="table table-hover align-middle small mb-0">
+    <thead class="table-light"><tr><th>Village</th><th>Block</th><th>Survey No.</th><th>Flag</th><th>Details</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for rec in records %}
+        <tr>
+          <td>{{ rec.village }}</td><td>{{ rec.block_number }}</td><td class="fw-semibold">{{ rec.survey_number }}</td>
+          <td>{% if rec.has_active_case %}<span class="badge badge-fail">DISPUTED</span>{% else %}<span class="badge badge-pass">CLEAR</span>{% endif %}</td>
+          <td>{{ rec.case_details }}</td>
+          <td class="d-flex gap-1">
+            <a href="{% url 'admin_legal' %}?edit={{ rec.record_id }}" class="btn btn-outline-secondary btn-sm py-0">Edit</a>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="record_id" value="{{ rec.record_id }}"><button class="btn btn-outline-danger btn-sm py-0">Delete</button></form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No demo legal records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

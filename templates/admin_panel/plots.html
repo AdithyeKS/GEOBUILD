@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Review Land Listings — Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">Land Listing Approval Queue</h4>
+  <div class="d-flex gap-2">
+    <a href="{% url 'admin_plots' %}" class="btn btn-sm {% if not status_filter %}btn-gb{% else %}btn-outline-secondary{% endif %}">All</a>
+    <a href="{% url 'admin_plots' %}?status=PENDING" class="btn btn-sm {% if status_filter == 'PENDING' %}btn-gb{% else %}btn-outline-warning{% endif %}">Pending</a>
+    <a href="{% url 'admin_plots' %}?status=APPROVED" class="btn btn-sm {% if status_filter == 'APPROVED' %}btn-gb{% else %}btn-outline-success{% endif %}">Approved</a>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+</div>
+
+{% for item in plots_with_legal %}
+  {% with p=item.plot lr=item.legal_record %}
+    <div class="gb-card p-3 mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+        <div>
+          <h6 class="fw-bold mb-0"><a href="{% url 'plot_detail' p.plot_id %}" class="text-success">{{ p.title }}</a></h6>
+          <div class="small text-muted">Agent: {{ p.agent.display_name }} • Blk {{ p.block_number }} / Sy {{ p.survey_number }} • {{ p.area_cents }}¢ @ ₹{{ p.price_per_cent|floatformat:0|intcomma }}</div>
+          <div class="mt-1 small">
+            {% if lr %}
+              {% if lr.has_active_case %}<span class="badge badge-fail">Demo Legal: DISPUTED ({{ lr.case_details }})</span>{% else %}<span class="badge badge-pass">Demo Legal: CLEAR</span>{% endif %}
+            {% else %}
+              <span class="badge bg-light text-dark border">Demo Legal: Not in Demo Registry</span>
+            {% endif %}
+            {% if p.geo_analysis %}
+              <span class="badge bg-light text-dark border ms-1">Slope: {{ p.geo_analysis.slope_deg|default:"—" }}° | L: {{ p.geo_analysis.landslide_risk }} | F: {{ p.geo_analysis.flood_risk }}</span>
+            {% endif %}
+            {% if p.supporting_document %}
+              <a href="{{ p.supporting_document.url }}" target="_blank" class="ms-2 small">Supporting Doc</a>
+            {% endif %}
+          </div>
+        </div>
+        <span class="badge align-self-start {% if p.status == 'APPROVED' %}badge-approved{% elif p.status == 'REJECTED' %}badge-rejected{% else %}badge-pending{% endif %}">
+          {{ p.get_status_display }}
+        </span>
+      </div>
+      <form method="post" class="row g-2 align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="plot_id" value="{{ p.plot_id }}">
+        <div class="col-md-3">
+          <select name="status" class="form-select form-select-sm">
+            <option value="APPROVED" {% if p.status == 'APPROVED' %}selected{% endif %}>Approve</option>
+            <option value="CORRECTION" {% if p.status == 'CORRECTION' %}selected{% endif %}>Request Correction</option>
+            <option value="REJECTED" {% if p.status == 'REJECTED' %}selected{% endif %}>Reject</option>
+          </select>
+        </div>
+        <div class="col-md-7"><input type="text" name="admin_remarks" value="{{ p.admin_remarks|default:'' }}" class="form-control form-control-sm" placeholder="Admin remarks / correction notes..."></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-gb btn-sm w-100">Update</button></div>
+      </form>
+    </div>
+  {% endwith %}
+{% empty %}
+  <div class="gb-card p-4 text-center text-muted">No plots in this queue.</div>
+{% endfor %}
+{% endblock %}

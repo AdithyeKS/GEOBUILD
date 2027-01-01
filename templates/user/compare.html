@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Compare Plots — GeoBuild{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-1"><i class="bi bi-columns-gap text-success me-2"></i>Side-by-Side Plot Comparison</h3>
+<p class="text-muted small mb-3">Select 2 to 3 approved Kuttikkanam plots to compare price, hazards, utilities, suitability scores, and K-Means ML cluster.</p>
+
+<form method="get" class="gb-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 small fw-semibold mb-1">Choose up to 3 plots:</div>
+    {% for p in approved_plots %}
+      <div class="col-md-4">
+        <label class="form-check p-2 border rounded w-100 small bg-white">
+          <input class="form-check-input me-2" type="checkbox" name="ids" value="{{ p.plot_id }}"
+                 {% if p.plot_id in selected_ids %}checked{% endif %}>
+          <strong>{{ p.title }}</strong><br>
+          <span class="text-muted ms-4">Blk {{ p.block_number }} / Sy {{ p.survey_number }} • {{ p.area_cents }} cents</span>
+        </label>
+      </div>
+    {% endfor %}
+    <div class="col-12 mt-3">
+      <button type="submit" class="btn btn-gb btn-sm px-4">Compare Selected</button>
+    </div>
+  </div>
+</form>
+
+{% if comparison_rows %}
+<div class="gb-card p-3">
+  <div class="gb-disclaimer mb-3">{{ SUITABILITY_DISCLAIMER }}</div>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle small mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Attribute</th>
+          {% for row in comparison_rows %}
+            <th><a href="{% url 'plot_detail' row.plot.plot_id %}" class="text-success">{{ row.plot.title }}</a></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Survey No.</th>{% for r in comparison_rows %}<td>Blk {{ r.plot.block_number }} / Sy {{ r.plot.survey_number }}</td>{% endfor %}</tr>
+        <tr><th>Area (Cents)</th>{% for r in comparison_rows %}<td>{{ r.plot.area_cents }}</td>{% endfor %}</tr>
+        <tr><th>Price / Cent</th>{% for r in comparison_rows %}<td>₹{{ r.plot.price_per_cent|floatformat:0|intcomma }}</td>{% endfor %}</tr>
+        <tr><th>Total Price</th>{% for r in comparison_rows %}<td class="fw-bold text-success">₹{{ r.plot.total_price|floatformat:0|intcomma }}</td>{% endfor %}</tr>
+        <tr><th>Water / Electricity</th>{% for r in comparison_rows %}<td>{{ r.plot.get_water_availability_display }} / {{ r.plot.get_electricity_availability_display }}</td>{% endfor %}</tr>
+        <tr><th>K-Means ML Cluster</th>{% for r in comparison_rows %}<td>{% if r.analysis and r.analysis.cluster %}<span class="badge bg-primary-subtle text-primary-emphasis border">Cluster {{ r.analysis.cluster.cluster_id }}: {{ r.analysis.cluster.cluster_name }}</span>{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Elevation / Slope</th>{% for r in comparison_rows %}<td>{% if r.analysis %}{{ r.analysis.elevation_m|default:"—" }} m / {{ r.analysis.slope_deg|default:"—" }}°{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Landslide / Flood Risk</th>{% for r in comparison_rows %}<td>{% if r.analysis %}<span class="badge {% if r.analysis.landslide_risk == 'LOW' %}badge-low{% elif r.analysis.landslide_risk == 'MODERATE' %}badge-moderate{% else %}badge-high{% endif %}">L: {{ r.analysis.landslide_risk }}</span> <span class="badge {% if r.analysis.flood_risk == 'LOW' %}badge-low{% elif r.analysis.flood_risk == 'MODERATE' %}badge-moderate{% else %}badge-high{% endif %}">F: {{ r.analysis.flood_risk }}</span>{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Road / Town Distance</th>{% for r in comparison_rows %}<td>{% if r.analysis %}{{ r.analysis.get_nearest_road_type_display }} ({{ r.analysis.nearest_road_dist_m|default:"—" }} m) • {{ r.analysis.nearest_town_dist_km|default:"—" }} km{% else %}—{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Soil Type</th>{% for r in comparison_rows %}<td>{% if r.analysis %}{{ r.analysis.soil_type }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+        {% for rule in rules %}
+          <tr>
+            <th>{{ rule.get_category_display }} Score</th>
+            {% for r in comparison_rows %}
+              <td>
+                {% for key, val in r.scores.items %}
+                  {% if key == rule.category %}
+                    <strong>{{ val.score }}</strong>
+                    <span class="badge {% if val.rating == 'PASS' %}badge-pass{% elif val.rating == 'WARNING' %}badge-warning-soft{% else %}badge-fail{% endif %}">{{ val.rating }}</span>
+                  {% endif %}
+                {% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

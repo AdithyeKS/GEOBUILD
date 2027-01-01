@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Find Nearest Verified Agent — GeoBuild{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+  <div>
+    <h3 class="fw-bold mb-1"><i class="bi bi-person-badge text-success me-2"></i>Verified Agents Directory</h3>
+    <p class="text-muted small mb-0">Pin your land location in Kuttikkanam. GeoBuild uses the <strong>Haversine formula + <code>heapq</code> Priority Queue</strong> to rank verified agents by distance or average rating.</p>
+  </div>
+  <a href="{% url 'register_agent' %}" class="btn btn-gb btn-sm px-3 flex-shrink-0">
+    <i class="bi bi-person-plus-fill me-1"></i>Apply as Agent
+  </a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="gb-card p-3">
+      <div id="agentPickerMap" class="gb-map-picker mb-2"></div>
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Pinned Latitude</label>
+          <input type="number" step="0.000001" id="pinLat" name="lat" value="{{ pin_lat }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Pinned Longitude</label>
+          <input type="number" step="0.000001" id="pinLng" name="lng" value="{{ pin_lng }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Sort By</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="distance" {% if sort_by == 'distance' %}selected{% endif %}>Nearest Distance (heapq)</option>
+            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Avg Rating</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-gb btn-sm px-4"><i class="bi bi-search me-1"></i>Find Verified Agents</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="gb-card p-4 h-100">
+      <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-success me-1"></i>How Landowner Discovery Works</h6>
+      <ol class="small text-muted ps-3 mb-0">
+        <li class="mb-2">General users cannot upload listings directly — only Admin-verified agents can publish plots.</li>
+        <li class="mb-2">Click or drag the pin on the Kuttikkanam map to set your plot coordinates.</li>
+        <li class="mb-2">Send a <strong>Listing Request</strong> to any verified agent to invite them to inspect and list your land.</li>
+        <li>Submit a <strong>1–5 star review</strong> (one review per user per agent; submitting again updates your review).</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for item in agents %}
+    {% with a=item.agent %}
+      <div class="col-md-6">
+        <div class="gb-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="fw-bold mb-0">{{ a.display_name }}</h6>
+              <div class="small text-muted"><i class="bi bi-patch-check-fill text-success me-1"></i>Verified • {{ a.service_area_name }}</div>
+            </div>
+            <div class="text-end small">
+              {% if item.distance_km is not None %}
+                <span class="badge bg-success-subtle text-success-emphasis border">{{ item.distance_km }} km away</span>
+              {% endif %}
+              <div class="mt-1">
+                <i class="bi bi-star-fill text-warning"></i>
+                <strong>{{ item.avg_rating|default:"No ratings" }}</strong>
+                <span class="text-muted">({{ item.review_count }})</span>
+              </div>
+            </div>
+          </div>
+          <div class="small text-muted mt-2 mb-3">
+            Active/Total Plots: <strong>{{ item.active_plot_count }}</strong> • Phone: <strong>{{ a.user.phone|default:"—" }}</strong>
+          </div>
+
+          {% if user.is_authenticated %}
+            <div class="accordion accordion-flush small" id="acc{{ a.agent_id }}">
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#req{{ a.agent_id }}">
+                    <i class="bi bi-send me-2 text-success"></i>Request to List My Land
+                  </button>
+                </h2>
+                <div id="req{{ a.agent_id }}" class="accordion-collapse collapse" data-bs-parent="#acc{{ a.agent_id }}">
+                  <div class="accordion-body px-0">
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="list_request">
+                      <input type="hidden" name="agent_id" value="{{ a.agent_id }}">
+                      <textarea name="message" rows="2" class="form-control form-control-sm mb-2" required placeholder="Describe your land location, area in cents, and contact preference..."></textarea>
+                      <button type="submit" class="btn btn-gb btn-sm">Send Listing Request</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#rev{{ a.agent_id }}">
+                    <i class="bi bi-star me-2 text-warning"></i>Submit / Update Review
+                  </button>
+                </h2>
+                <div id="rev{{ a.agent_id }}" class="accordion-collapse collapse" data-bs-parent="#acc{{ a.agent_id }}">
+                  <div class="accordion-body px-0">
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="review">
+                      <input type="hidden" name="agent_id" value="{{ a.agent_id }}">
+                      <div class="mb-2">
+                        <select name="rating" class="form-select form-select-sm" required>
+                          <option value="5">5 ★ — Excellent</option>
+                          <option value="4">4 ★ — Very Good</option>
+                          <option value="3">3 ★ — Good</option>
+                          <option value="2">2 ★ — Fair</option>
+                          <option value="1">1 ★ — Poor</option>
+                        </select>
+                      </div>
+                      <textarea name="comment" rows="2" class="form-control form-control-sm mb-2" placeholder="Optional feedback..."></textarea>
+                      <button type="submit" class="btn btn-warning btn-sm text-dark fw-semibold">Save Review</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-gb btn-sm">Login to Request or Review</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endwith %}
+  {% empty %}
+    <div class="col-12"><div class="gb-card p-4 text-center text-muted">No verified agents found.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const agentMap = attachCoordinatePicker("agentPickerMap", "pinLat", "pinLng");
+  const agentMarkers = {{ agent_markers_json|safe }};
+  agentMarkers.forEach((a) => {
+    L.circleMarker([a.lat, a.lng], {
+      radius: 8,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: "#2563eb",
+      fillOpacity: 0.9,
+    }).addTo(agentMap).bindPopup(`<strong>${a.name}</strong><br>${a.area}<br>Rating: ${a.avg_rating ?? 'N/A'}`);
+  });
+</script>
+{% endblock %}

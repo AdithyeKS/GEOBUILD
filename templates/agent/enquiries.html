@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Agent Enquiries — GeoBuild{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="fw-bold mb-0"><i class="bi bi-inbox text-success me-2"></i>Enquiries &amp; Listing Requests</h3>
+  <a href="{% url 'agent_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+{% for e in enquiries %}
+  <div class="gb-card p-3 mb-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+      <div>
+        <span class="badge {% if e.enquiry_type == 'BUY_INQUIRY' %}bg-primary-subtle text-primary-emphasis{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">{{ e.get_enquiry_type_display }}</span>
+        <strong class="ms-2">{{ e.user.get_full_name|default:e.user.username }}</strong>
+        <span class="text-muted small">({{ e.user.phone|default:e.user.email }})</span>
+      </div>
+      <div class="small text-muted">{{ e.created_at|date:"d M Y H:i" }}</div>
+    </div>
+    {% if e.plot %}
+      <div class="small mb-2">Plot: <a href="{% url 'plot_detail' e.plot.plot_id %}" class="text-success">{{ e.plot.title }}</a></div>
+    {% endif %}
+    <p class="mb-2">{{ e.message }}</p>
+    <form method="post" class="row g-2">
+      {% csrf_token %}
+      <input type="hidden" name="enquiry_id" value="{{ e.enquiry_id }}">
+      <div class="col-md-9">
+        <input type="text" name="reply" value="{{ e.reply|default:'' }}" class="form-control form-control-sm" placeholder="Write your reply..." required>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-gb btn-sm w-100">{% if e.reply %}Update Reply{% else %}Send Reply{% endif %}</button>
+      </div>
+    </form>
+  </div>
+{% empty %}
+  <div class="gb-card p-5 text-center text-muted">No enquiries or listing requests yet.</div>
+{% endfor %}
+{% endblock %}

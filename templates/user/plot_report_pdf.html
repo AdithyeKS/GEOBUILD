@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: a4 portrait; margin: 1.5cm; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #1f2933; font-size: 10pt; line-height: 1.35; }
+    h1 { color: #14533c; font-size: 18pt; margin-bottom: 4px; }
+    h2 { color: #14533c; font-size: 12pt; border-bottom: 1px solid #dce5df; padding-bottom: 3px; margin-top: 14px; }
+    .meta { color: #4b5563; font-size: 9pt; margin-bottom: 10px; }
+    .disclaimer { background: #fffbeb; border: 1px solid #d97706; padding: 8px; font-size: 8.5pt; color: #78350f; margin: 10px 0; }
+    table { width: 100%; margin-top: 6px; margin-bottom: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; font-size: 9pt; }
+    th { background: #ecfdf5; color: #065f46; }
+    .pass { color: #065f46; font-weight: bold; }
+    .warn { color: #92400e; font-weight: bold; }
+    .fail { color: #991b1b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>GeoBuild — Preliminary Land Suitability Report</h1>
+  <div class="meta">Pilot Region: Kuttikkanam, Peermade Village, Peermade Taluk, Idukki District, Kerala</div>
+
+  <div class="disclaimer">
+    <strong>Mandatory Disclaimer:</strong> Preliminary Decision Support Only — Not an official Panchayat permit or engineering survey.
+  </div>
+
+  <h2>1. Plot Overview</h2>
+  <table>
+    <tr><th>Title</th><td>{{ plot.title }}</td><th>Block / Survey</th><td>Block {{ plot.block_number }} / Survey {{ plot.survey_number }}</td></tr>
+    <tr><th>Area</th><td>{{ plot.area_cents }} cents</td><th>Price / Cent</th><td>INR {{ plot.price_per_cent }}</td></tr>
+    <tr><th>Total Price</th><td>INR {{ plot.total_price }}</td><th>Coordinates</th><td>{{ plot.latitude }}, {{ plot.longitude }}</td></tr>
+    <tr><th>Water / Electricity</th><td>{{ plot.get_water_availability_display }} / {{ plot.get_electricity_availability_display }}</td><th>Listing Agent</th><td>{{ plot.agent.display_name }}</td></tr>
+  </table>
+
+  <h2>2. Simulated Legal Check (Demo Registry)</h2>
+  <table>
+    <tr><th>Status</th><td>{{ legal.label }}</td></tr>
+    <tr><th>Details</th><td>{{ legal.details }}</td></tr>
+    <tr><th>Official Portal</th><td>Verify on Ente Bhoomi: {{ ente_bhoomi_url }}</td></tr>
+  </table>
+
+  {% if analysis %}
+  <h2>3. Geographical, Hazard &amp; ML Profile</h2>
+  <table>
+    <tr><th>Elevation (DEM)</th><td>{{ analysis.elevation_m|default:"N/A" }} m</td><th>Slope (DEM Est.)</th><td>{{ analysis.slope_deg|default:"N/A" }} deg</td></tr>
+    <tr><th>Annual Rainfall</th><td>{{ analysis.annual_rainfall_mm|default:"N/A" }} mm</td><th>Soil Type</th><td>{{ analysis.soil_type }}</td></tr>
+    <tr><th>Road Access</th><td>{{ analysis.get_nearest_road_type_display }} ({{ analysis.nearest_road_dist_m|default:"-" }} m)</td><th>Nearest River</th><td>{{ analysis.nearest_river_dist_m|default:"-" }} m</td></tr>
+    <tr><th>Nearest Town</th><td>{{ analysis.nearest_town_dist_km|default:"-" }} km</td><th>Hazard Risk</th><td>Landslide: {{ analysis.landslide_risk }} | Flood: {{ analysis.flood_risk }}</td></tr>
+    <tr><th>ML Cluster</th><td colspan="3">{% if analysis.cluster %}Cluster {{ analysis.cluster.cluster_id }}: {{ analysis.cluster.cluster_name }} ({{ analysis.cluster.description }}){% else %}Unclustered{% endif %}</td></tr>
+  </table>
+  {% endif %}
+
+  <h2>4. Multi-Purpose Suitability Summary</h2>
+  <table>
+    <tr><th>Category</th><th>Score (0–100)</th><th>Rating</th><th>Reference Guideline</th></tr>
+    {% for s in suitability_list %}
+      <tr>
+        <td>{{ s.label }}</td>
+        <td>{{ s.score }}</td>
+        <td class="{% if s.rating == 'PASS' %}pass{% elif s.rating == 'WARNING' %}warn{% else %}fail{% endif %}">{{ s.rating }}</td>
+        <td>{{ s.reference_guideline }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

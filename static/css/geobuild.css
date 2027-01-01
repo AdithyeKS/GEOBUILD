@@ -1,0 +1,603 @@
+/* Unified Dark Architectural GIS Studio Theme — GeoBuild (Kuttikkanam Pilot) */
+:root {
+  --gb-bg: #0b1311;
+  --gb-surface: #111d19;
+  --gb-surface-elevated: #162621;
+  --gb-glass: rgba(17, 29, 25, 0.84);
+  --gb-border: rgba(255, 255, 255, 0.09);
+  --gb-border-strong: rgba(255, 255, 255, 0.16);
+  --gb-ink: #f4f6f5;
+  --gb-ink-soft: rgba(244, 246, 245, 0.78);
+  --gb-muted: #95aaa0;
+  --gb-primary: #28b485;
+  --gb-primary-dark: #1f966e;
+  --gb-primary-soft: rgba(40, 180, 133, 0.15);
+  --gb-gold: #e09153;
+  --gb-gold-hover: #ee9e60;
+  --gb-route: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 90px;
+  background-color: var(--gb-bg);
+}
+
+body {
+  background-color: var(--gb-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='680' height='680' viewBox='0 0 680 680'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.032' stroke-width='1'%3E%3Cpath d='M-40 120 C120 40 260 220 420 140 S640 20 720 110'/%3E%3Cpath d='M-40 190 C140 100 280 280 440 195 S640 90 720 175'/%3E%3Cpath d='M-40 430 C130 330 270 520 435 420 S640 340 720 425'/%3E%3Cpath d='M-40 500 C145 400 285 575 455 480 S640 405 720 490'/%3E%3Cellipse cx='520' cy='280' rx='140' ry='82' transform='rotate(-14 520 280)'/%3E%3Cellipse cx='520' cy='280' rx='95' ry='54' transform='rotate(-14 520 280)'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+  color: var(--gb-ink);
+  font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+main,
+.gb-main-content {
+  flex: 1 0 auto;
+  padding-top: 1.75rem;
+  padding-bottom: 2.5rem;
+}
+
+.gb-page-top {
+  padding-top: 0.25rem;
+  line-height: 1.45;
+  scroll-margin-top: 90px;
+}
+
+/* Dark theme readability harmonization for Bootstrap utility classes inside pages */
+.text-muted, .form-text { color: var(--gb-muted) !important; }
+.text-dark { color: var(--gb-ink) !important; }
+.text-secondary { color: var(--gb-ink-soft) !important; }
+.text-success { color: #34d399 !important; }
+.bg-light { background-color: rgba(255, 255, 255, 0.05) !important; color: var(--gb-ink) !important; }
+.bg-white { background-color: var(--gb-surface) !important; color: var(--gb-ink) !important; }
+.border { border-color: var(--gb-border) !important; }
+.border-bottom, .border-top { border-color: var(--gb-border) !important; }
+hr { border-color: var(--gb-border-strong); opacity: 1; }
+
+/* Dark Surfaces & Cards */
+.gb-card {
+  background: var(--gb-surface);
+  border: 1px solid var(--gb-border);
+  border-radius: 16px;
+  color: var(--gb-ink);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.gb-plot-card {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease;
+}
+
+.gb-plot-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(224, 145, 83, 0.28);
+  border-color: rgba(224, 145, 83, 0.42);
+}
+
+/* Dark Glassmorphic Filter Toolbar */
+.gb-filter-card {
+  background: var(--gb-glass);
+  border: 1px solid var(--gb-border-strong);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.gb-filter-card .form-label {
+  font-size: 0.69rem;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gb-muted);
+  margin-bottom: 0.3rem;
+}
+
+/* Inputs & Selects — Dark Studio Styling */
+.form-control,
+.form-select {
+  background-color: rgba(11, 19, 17, 0.85);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--gb-ink);
+  border-radius: 10px;
+}
+
+.form-control::placeholder {
+  color: rgba(149, 170, 160, 0.65);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #0d1714;
+  border-color: var(--gb-gold);
+  color: var(--gb-ink);
+  box-shadow: 0 0 0 0.2rem rgba(224, 145, 83, 0.2);
+}
+
+.form-select option {
+  background: #111d19;
+  color: #f4f6f5;
+}
+
+/* Dark Tables */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--gb-ink);
+  --bs-table-border-color: rgba(255, 255, 255, 0.09);
+  --bs-table-hover-bg: rgba(40, 180, 133, 0.08);
+  --bs-table-hover-color: var(--gb-ink);
+  color: var(--gb-ink);
+}
+
+.table-light {
+  --bs-table-bg: rgba(255, 255, 255, 0.06);
+  --bs-table-color: var(--gb-ink);
+  color: var(--gb-ink);
+}
+
+/* Accordion inside dark cards */
+.accordion-item {
+  background: transparent;
+  border-color: var(--gb-border);
+  color: var(--gb-ink);
+}
+.accordion-button {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--gb-ink);
+  box-shadow: none !important;
+}
+.accordion-button:not(.collapsed) {
+  background: rgba(40, 180, 133, 0.14);
+  color: #6ee7b7;
+}
+.accordion-button::after {
+  filter: invert(1) opacity(0.7);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  background: #111d19;
+  border: 1px solid var(--gb-border-strong);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+.dropdown-item {
+  color: var(--gb-ink);
+}
+.dropdown-item:hover {
+  background: rgba(40, 180, 133, 0.16);
+  color: #ffffff;
+}
+.dropdown-divider {
+  border-color: var(--gb-border);
+}
+
+/* Split-View Geospatial Workstation + 3D Map Tilt */
+.gb-map-perspective-stage {
+  perspective: 1400px;
+}
+
+.gb-map-frame {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--gb-border-strong);
+  background: #0d1714;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+  transform-origin: center center;
+  transform: rotateX(0deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.65s ease,
+              border-color 0.35s ease;
+  will-change: transform;
+}
+
+.gb-map-frame.is-3d-tilted {
+  transform: rotateX(22deg) scale(0.97);
+  border-color: rgba(224, 145, 83, 0.48);
+  box-shadow: 0 38px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(224, 145, 83, 0.25);
+}
+
+.gb-map-container {
+  height: 590px;
+  width: 100%;
+  z-index: 1;
+}
+
+.gb-map-floating-tools {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gb-map-floating-tools .btn {
+  background: rgba(11, 19, 17, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--gb-ink);
+  font-size: 0.77rem;
+  font-weight: 600;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+  transition: all 0.18s ease;
+}
+
+.gb-map-floating-tools .btn:hover,
+.gb-map-floating-tools .btn.active-3d {
+  background: var(--gb-gold);
+  border-color: var(--gb-gold);
+  color: #0b1311;
+}
+
+.gb-route-pill {
+  position: absolute;
+  top: 14px;
+  left: 54px;
+  z-index: 500;
+  background: rgba(11, 19, 17, 0.92);
+  color: var(--gb-ink);
+  border: 1px solid rgba(224, 145, 83, 0.45);
+  backdrop-filter: blur(10px);
+  padding: 0.58rem 0.95rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  max-width: 340px;
+}
+
+/* Radar Pulse Ring for Selected Map Pin */
+.gb-radar-pin {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.gb-radar-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--gb-gold);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px rgba(224, 145, 83, 0.9);
+}
+
+.gb-radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--gb-gold);
+  animation: gbRadarPulse 1.8s ease-out infinite;
+}
+
+@keyframes gbRadarPulse {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Dark Glassmorphic Live Location Inspector */
+.gb-inspector {
+  height: 590px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--gb-border-strong);
+  background: var(--gb-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+}
+
+.gb-inspector-header {
+  background: linear-gradient(135deg, rgba(16, 36, 29, 0.95) 0%, rgba(11, 19, 17, 0.98) 100%);
+  border-bottom: 1px solid rgba(224, 145, 83, 0.28);
+  color: var(--gb-ink);
+  padding: 0.95rem 1.15rem;
+  flex-shrink: 0;
+}
+
+.gb-inspector-body {
+  padding: 1rem 1.05rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.gb-metric-tile {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--gb-border);
+  border-radius: 11px;
+  padding: 0.55rem 0.7rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.gb-metric-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(40, 180, 133, 0.4);
+  background: rgba(40, 180, 133, 0.07);
+}
+
+.gb-metric-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gb-muted);
+}
+
+.gb-metric-value {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--gb-ink);
+}
+
+/* Dark Category Pills */
+.gb-poi-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 0.34rem;
+  border-radius: 12px;
+  border: 1px solid var(--gb-border);
+}
+
+.gb-poi-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gb-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.46rem 0.5rem;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.gb-poi-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gb-ink);
+}
+
+.gb-poi-tab.active {
+  background: linear-gradient(135deg, rgba(40, 180, 133, 0.28) 0%, rgba(15, 81, 50, 0.55) 100%);
+  border-color: rgba(40, 180, 133, 0.58);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(40, 180, 133, 0.22);
+}
+
+/* Dark Facility Cards */
+.gb-poi-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--gb-border);
+  color: var(--gb-ink);
+  border-radius: 11px;
+  padding: 0.62rem 0.78rem;
+  margin-bottom: 0.5rem;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+}
+
+.gb-poi-btn:hover {
+  border-color: rgba(224, 145, 83, 0.55);
+  background: rgba(224, 145, 83, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.gb-poi-btn.active {
+  border-color: var(--gb-primary);
+  background: rgba(40, 180, 133, 0.14);
+  box-shadow: 0 0 0 1px rgba(40, 180, 133, 0.35), 0 8px 20px rgba(0, 0, 0, 0.32);
+}
+
+.gb-route-cta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--gb-gold);
+  white-space: nowrap;
+}
+
+/* Staggered fade-in for Inspector content */
+@keyframes inspFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.insp-anim {
+  animation: inspFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.insp-anim-d1 { animation-delay: 0.06s; }
+.insp-anim-d2 { animation-delay: 0.12s; }
+.insp-anim-d3 { animation-delay: 0.18s; }
+
+.gb-map-picker {
+  height: 360px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--gb-border-strong);
+}
+
+.gb-plot-img {
+  height: 190px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+/* Leaflet Control Styling */
+.leaflet-control-layers {
+  background: rgba(11, 19, 17, 0.9) !important;
+  color: var(--gb-ink) !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(10px);
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-size: 0.78rem !important;
+  padding: 7px 10px !important;
+}
+
+.leaflet-control-layers-base label {
+  font-weight: 600;
+  color: var(--gb-ink);
+  margin-bottom: 3px;
+  cursor: pointer;
+}
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: #111d19 !important;
+  color: #f4f6f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Telemetry Status Badges */
+.badge-pass, .badge-low, .badge-approved {
+  background-color: rgba(40, 180, 133, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(40, 180, 133, 0.45);
+  font-weight: 600;
+}
+
+.badge-warning-soft, .badge-moderate, .badge-pending, .badge-correction {
+  background-color: rgba(224, 145, 83, 0.18);
+  color: #f6b984;
+  border: 1px solid rgba(224, 145, 83, 0.45);
+  font-weight: 600;
+}
+
+.badge-fail, .badge-high, .badge-rejected {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  font-weight: 600;
+}
+
+/* Subtle Dark Amber Disclaimer */
+.gb-disclaimer {
+  background: rgba(224, 145, 83, 0.08);
+  border: 1px solid rgba(224, 145, 83, 0.25);
+  border-left: 3px solid var(--gb-gold);
+  color: #f6c496;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.gb-kpi {
+  border-left: 3px solid var(--gb-gold);
+}
+
+.gb-footer {
+  background: #070d0b;
+  color: var(--gb-muted);
+  font-size: 0.82rem;
+  border-top: 1px solid var(--gb-border);
+}
+
+/* Buttons */
+.btn-gb {
+  background: linear-gradient(135deg, #e79e64 0%, #d47c3c 100%);
+  border: 0;
+  color: #0b1311;
+  font-weight: 700;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(224, 145, 83, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-gb:hover, .btn-gb:focus {
+  background: linear-gradient(135deg, #f0ab73 0%, #df8543 100%);
+  color: #0b1311;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(224, 145, 83, 0.36);
+}
+
+.btn-outline-gb {
+  color: #6ee7b7;
+  border: 1px solid rgba(40, 180, 133, 0.42);
+  background: rgba(40, 180, 133, 0.08);
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.16s ease;
+}
+
+.btn-outline-gb:hover {
+  background: rgba(40, 180, 133, 0.22);
+  border-color: var(--gb-primary);
+  color: #ffffff;
+}
+
+.btn-light.border {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: var(--gb-border-strong) !important;
+  color: var(--gb-ink) !important;
+}
+
+.btn-light.border:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Override Bootstrap muted alerts gently on dark surfaces */
+.alert-warning {
+  background: rgba(224, 145, 83, 0.14);
+  border: 1px solid rgba(224, 145, 83, 0.35);
+  color: #fde0c2;
+}
+.alert-success {
+  background: rgba(40, 180, 133, 0.15);
+  border: 1px solid rgba(40, 180, 133, 0.35);
+  color: #a7f3d0;
+}
+.alert-danger {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+.alert-info {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+@media (max-width: 991.98px) {
+  .gb-map-container { height: 430px; }
+  .gb-inspector { height: auto; max-height: 540px; }
+  .gb-map-frame.is-3d-tilted { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-radar-ring, .studio-terrain-layer, .gb-plot-card, .gb-map-frame {
+    animation: none !important;
+    transition: none !important;
+  }
+}

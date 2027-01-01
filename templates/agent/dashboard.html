@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Agent Dashboard — GeoBuild{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0"><i class="bi bi-briefcase text-success me-2"></i>Agent Dashboard</h3>
+    <div class="text-muted small">{{ agent.display_name }} • Service Area: {{ agent.service_area_name }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'agent_edit_profile' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile / ID</a>
+    <a href="{% url 'agent_enquiries' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-inbox me-1"></i>Enquiries ({{ stats.open_enquiries }} open)</a>
+    {% if agent.verification_status == 'APPROVED' %}
+      <a href="{% url 'agent_add_plot' %}" class="btn btn-gb btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Land Plot</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Verification Status Banner -->
+<div class="alert {% if agent.verification_status == 'APPROVED' %}alert-success{% elif agent.verification_status == 'REJECTED' %}alert-danger{% else %}alert-warning{% endif %} mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <strong>Verification Status: {{ agent.get_verification_status_display }}</strong>
+      {% if agent.admin_remarks %}<div class="small mt-1">Admin Remarks: {{ agent.admin_remarks }}</div>{% endif %}
+    </div>
+    <a href="{% url 'protected_id_proof' agent.agent_id %}" target="_blank" class="btn btn-sm btn-outline-dark">
+      <i class="bi bi-file-earmark-lock me-1"></i>View My ID Proof
+    </a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Total Plots</div><div class="fs-4 fw-bold">{{ stats.total_plots }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Approved</div><div class="fs-4 fw-bold text-success">{{ stats.approved_plots }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Pending Review</div><div class="fs-4 fw-bold text-warning">{{ stats.pending_plots }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="gb-card gb-kpi p-3"><div class="small text-muted">Avg Rating</div><div class="fs-4 fw-bold"><i class="bi bi-star-fill text-warning me-1"></i>{{ stats.avg_rating|default:"—" }} <span class="small text-muted fw-normal">({{ stats.review_count }})</span></div></div></div>
+</div>
+
+<div class="gb-card p-3 mb-4">
+  <h6 class="fw-bold mb-3">My Land Listings</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr><th>Plot</th><th>Survey No.</th><th>Area / Rate</th><th>Status</th><th>Remarks</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in plots %}
+          <tr>
+            <td><a href="{% url 'plot_detail' p.plot_id %}" class="fw-semibold text-success">{{ p.title }}</a></td>
+            <td>Blk {{ p.block_number }} / Sy {{ p.survey_number }}</td>
+            <td>{{ p.area_cents }}¢ • ₹{{ p.price_per_cent|floatformat:0|intcomma }}</td>
+            <td>
+              <span class="badge {% if p.status == 'APPROVED' %}badge-approved{% elif p.status == 'REJECTED' %}badge-rejected{% else %}badge-pending{% endif %}">
+                {{ p.get_status_display }}
+              </span>
+            </td>
+            <td class="text-muted">{{ p.admin_remarks|default:"—" }}</td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                {% if agent.verification_status == 'APPROVED' %}
+                  <a href="{% url 'agent_edit_plot' p.plot_id %}" class="btn btn-outline-secondary btn-sm py-0">Edit</a>
+                  <form method="post" action="{% url 'agent_rerun_analysis' p.plot_id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-primary btn-sm py-0" title="Re-run API & suitability analysis">Re-analyze</button>
+                  </form>
+                  {% if p.status in 'APPROVED SOLD UNAVAILABLE' %}
+                    <form method="post" action="{% url 'agent_toggle_plot_status' p.plot_id %}" class="d-inline">
+                      {% csrf_token %}
+                      <select name="status" class="form-select form-select-sm d-inline-block py-0" style="width:auto;" onchange="this.form.submit()">
+                        <option value="APPROVED" {% if p.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                        <option value="SOLD" {% if p.status == 'SOLD' %}selected{% endif %}>Sold</option>
+                        <option value="UNAVAILABLE" {% if p.status == 'UNAVAILABLE' %}selected{% endif %}>Unavailable</option>
+                      </select>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No land plots submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

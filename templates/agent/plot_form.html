@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Land Plot — GeoBuild{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="gb-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-0">{% if mode == 'edit' %}Edit Land Plot{% else %}Add New Land Plot{% endif %}</h4>
+          <p class="text-muted small mb-0">Revenue scope pre-filled: District = <strong>{{ PILOT_DISTRICT }}</strong>, Taluk = <strong>{{ PILOT_TALUK }}</strong>, Village = <strong>{{ PILOT_VILLAGE }}</strong>.</p>
+        </div>
+        <a href="{% url 'agent_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Area (Cents)</label>{{ form.area_cents }}{% if form.area_cents.errors %}<div class="text-danger small">{{ form.area_cents.errors.0 }}</div>{% endif %}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Price per Cent (₹)</label>{{ form.price_per_cent }}{% if form.price_per_cent.errors %}<div class="text-danger small">{{ form.price_per_cent.errors.0 }}</div>{% endif %}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Village (Pre-filled)</label>{{ form.village }}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Block Number</label>{{ form.block_number }}{% if form.block_number.errors %}<div class="text-danger small">{{ form.block_number.errors.0 }}</div>{% endif %}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Survey Number</label>{{ form.survey_number }}{% if form.survey_number.errors %}<div class="text-danger small">{{ form.survey_number.errors.0 }}</div>{% endif %}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold">Soil Type Override (Optional)</label>{{ form.soil_type_override }}<div class="form-text small">Leave blank for Kuttikkanam auto-lookup.</div></div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Water Availability</label>{{ form.water_availability }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Electricity Availability</label>{{ form.electricity_availability }}</div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Pin Plot Location (Locked to Kuttikkanam Bounds)</label>
+            <div id="plotMapPicker" class="gb-map-picker mb-2"></div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small">Latitude</label>{{ form.latitude }}{% if form.latitude.errors %}<div class="text-danger small">{{ form.latitude.errors.0 }}</div>{% endif %}</div>
+              <div class="col-6"><label class="form-label small">Longitude</label>{{ form.longitude }}{% if form.longitude.errors %}<div class="text-danger small">{{ form.longitude.errors.0 }}</div>{% endif %}</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Plot Photos (Multiple Allowed)</label>
+            <input type="file" name="plot_images" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control">
+            <div class="form-text small">Max 8 images, ≤5 MB each.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Supporting Document (.pdf, .jpg, .png)</label>
+            {{ form.supporting_document }}
+          </div>
+
+          {% if mode == 'edit' %}
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="rerun_analysis" value="1" id="rerunCheck">
+                <label class="form-check-label small" for="rerunCheck">Re-run automated geo, climate, hazard &amp; suitability analysis after saving</label>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small mt-3">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-gb w-100 mt-4 fw-semibold">
+          {% if mode == 'edit' %}Save Changes{% else %}Submit Plot &amp; Run Automated Analysis{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>attachCoordinatePicker("plotMapPicker", "id_latitude", "id_longitude");</script>
+{% endblock %}

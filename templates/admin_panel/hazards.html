@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Hazard Layers — Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h4 class="fw-bold mb-0">KSDMA Hazard Layers (.geojson / .kml)</h4>
+  <div class="d-flex gap-2">
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="recheck_all"><button class="btn btn-outline-primary btn-sm">Re-check All Plots</button></form>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="gb-card p-3 mb-4">
+  <h6 class="fw-bold mb-2">Upload New Hazard Layer</h6>
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <div class="col-md-4"><label class="form-label small">Layer Name</label>{{ form.name }}</div>
+    <div class="col-md-3"><label class="form-label small">Type</label>{{ form.layer_type }}</div>
+    <div class="col-md-3"><label class="form-label small">GeoJSON / KML File</label>{{ form.geojson_file }}</div>
+    <div class="col-md-2"><button type="submit" class="btn btn-gb btn-sm w-100">Upload</button></div>
+    {% if form.errors %}<div class="col-12 text-danger small">{{ form.errors }}</div>{% endif %}
+  </form>
+</div>
+
+<div class="gb-card p-3">
+  <table class="table table-hover align-middle small mb-0">
+    <thead class="table-light"><tr><th>Name</th><th>Type</th><th>File</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for l in layers %}
+        <tr>
+          <td class="fw-semibold">{{ l.name }}</td>
+          <td>{{ l.get_layer_type_display }}</td>
+          <td><a href="{{ l.geojson_file.url }}" target="_blank">{{ l.geojson_file.name }}</a></td>
+          <td>{% if l.is_active %}<span class="badge badge-pass">Active</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Inactive</span>{% endif %}</td>
+          <td>{{ l.uploaded_at|date:"d M Y" }}</td>
+          <td class="d-flex gap-1">
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="layer_id" value="{{ l.layer_id }}"><button class="btn btn-outline-warning btn-sm py-0">Toggle</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="layer_id" value="{{ l.layer_id }}"><button class="btn btn-outline-danger btn-sm py-0">Delete</button></form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No hazard layers uploaded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

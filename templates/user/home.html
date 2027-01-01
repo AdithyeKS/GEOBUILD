@@ -1,0 +1,662 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}GeoBuild — Architectural GIS &amp; Terrain Discovery | Kuttikkanam{% endblock %}
+
+{% block full_bleed_hero %}
+<section class="studio-hero" id="studioHero">
+  <div class="studio-hero-contours"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-4 g-lg-5">
+      <!-- Left Side: Editorial Copy + Quick Search + Compact Metric Strip -->
+      <div class="col-lg-6">
+        <div class="studio-eyebrow">
+          <i class="bi bi-compass studio-eyebrow-icon"></i>
+          <span>Architectural GIS &amp; Terrain Discovery // Western Ghats</span>
+        </div>
+
+        <h1 class="studio-hero-title">
+          Discover &amp; Build on<br>
+          <span class="studio-gold-text">Kuttikkanam’s</span><br>
+          Pristine Highlands.
+        </h1>
+
+        <p class="studio-hero-sub">
+          Precision architectural GIS land discovery and terrain intelligence for Kuttikkanam, Kerala.
+          Inspect elevation, slope gradients, KSDMA hazard safety, and live OSRM road connectivity before you invest.
+        </p>
+
+        <!-- Inline Quick-Search Bar (filters Survey No. / Location & scrolls smoothly to live map) -->
+        <form class="studio-search-shell" id="heroSearchForm" method="get" action="#mapExplorer">
+          <i class="bi bi-geo-alt text-secondary flex-shrink-0"></i>
+          <input type="text" name="survey" id="heroSearchInput" value="{{ filters.survey|default:filters.q }}"
+                 placeholder="Find land parcel, survey no., or keyword...">
+          <button type="submit" class="btn btn-studio-gold flex-shrink-0">
+            Search Parcels →
+          </button>
+        </form>
+
+        <!-- Compact Telemetry Metric Strip -->
+        <div class="studio-metric-strip">
+          <div class="studio-metric-item">
+            <div class="studio-metric-top"><span class="studio-dot-gold"></span>1,100M+</div>
+            <div class="studio-metric-cap">Avg. Elevation</div>
+          </div>
+          <div class="studio-metric-item">
+            <div class="studio-metric-top"><span class="studio-dot-emerald"></span>0–15°</div>
+            <div class="studio-metric-cap">Build-Safe Slope</div>
+          </div>
+          <div class="studio-metric-item">
+            <div class="studio-metric-top"><span class="studio-dot-gold"></span>KSDMA v2</div>
+            <div class="studio-metric-cap">Hazard Checked</div>
+          </div>
+          <div class="studio-metric-item">
+            <div class="studio-metric-top"><span class="studio-dot-emerald"></span>100% DEM</div>
+            <div class="studio-metric-cap">Verified GIS Data</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Zero-Lag Pure CSS 3D Isometric Terrain Card -->
+      <div class="col-lg-6">
+        <div class="studio-3d-viewport" id="studio3dViewport">
+          <div class="studio-3d-scene" id="studio3dScene">
+            <div class="studio-terrain-layer">
+              <img src="{% static 'img/kuttikkanam-terrain-3d.png' %}?v=7.0"
+                   alt="3D Isometric Kuttikkanam Terrain Model"
+                   class="studio-terrain-img"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <div class="studio-terrain-fallback" style="display:none;"></div>
+            </div>
+
+            <!-- Floating Pin Callout -->
+            <div class="studio-badge-3d studio-badge-pin">
+              <span class="studio-dot-gold"></span>
+              <span class="studio-mono" style="font-size:0.63rem;color:#f4f6f5;">KUTTIKKANAM • 1,124M</span>
+            </div>
+
+            <!-- Floating Telemetry Badge 1 -->
+            <div class="studio-badge-3d studio-badge-slope">
+              <div class="studio-badge-label">Slope Metric //</div>
+              <div class="studio-badge-value">8.4° <span style="color:#28b485;">(BUILD-SAFE)</span></div>
+              <svg width="132" height="22" viewBox="0 0 132 22" class="mt-1">
+                <defs>
+                  <linearGradient id="slopeFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e09153" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#e09153" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 18 Q38 15 66 9 T130 5 L130 22 L2 22 Z" fill="url(#slopeFill)"/>
+                <path d="M2 18 Q38 15 66 9 T130 5" fill="none" stroke="#e09153" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Floating Telemetry Badge 2 -->
+            <div class="studio-badge-3d studio-badge-elev">
+              <div class="studio-badge-label">Elevation //</div>
+              <div class="studio-badge-value">1,124M AMSL</div>
+              <svg width="118" height="20" viewBox="0 0 118 20" class="mt-1">
+                <rect x="2" y="13" width="5" height="6" rx="1" fill="#64748b"/>
+                <rect x="11" y="10" width="5" height="9" rx="1" fill="#64748b"/>
+                <rect x="20" y="12" width="5" height="7" rx="1" fill="#94a3b8"/>
+                <rect x="29" y="8" width="5" height="11" rx="1" fill="#94a3b8"/>
+                <rect x="38" y="6" width="5" height="13" rx="1" fill="#e09153"/>
+                <rect x="47" y="4" width="5" height="15" rx="1" fill="#e09153"/>
+                <rect x="56" y="7" width="5" height="12" rx="1" fill="#28b485"/>
+                <rect x="65" y="9" width="5" height="10" rx="1" fill="#28b485"/>
+                <rect x="74" y="11" width="5" height="8" rx="1" fill="#94a3b8"/>
+                <rect x="83" y="8" width="5" height="11" rx="1" fill="#94a3b8"/>
+                <rect x="92" y="10" width="5" height="9" rx="1" fill="#64748b"/>
+                <rect x="101" y="12" width="5" height="7" rx="1" fill="#64748b"/>
+              </svg>
+            </div>
+
+            <!-- Floating Telemetry Badge 3 -->
+            <div class="studio-badge-3d studio-badge-safety">
+              <div class="studio-badge-label">Safety Rating //</div>
+              <div class="studio-badge-value d-flex align-items-center gap-2">
+                <span class="studio-dot-emerald"></span>
+                <span>KSDMA COMPLIANT</span>
+              </div>
+            </div>
+
+            <!-- Subtle Architectural Compass Rose -->
+            <div class="studio-compass d-none d-sm-block">
+              <svg width="56" height="56" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(244,246,245,0.28)" stroke-width="1"/>
+                <path d="M32 6 L36 28 L32 32 L28 28 Z" fill="#e09153"/>
+                <path d="M32 58 L36 36 L32 32 L28 36 Z" fill="rgba(244,246,245,0.35)"/>
+                <path d="M6 32 L28 28 L32 32 L28 36 Z" fill="rgba(244,246,245,0.35)"/>
+                <path d="M58 32 L36 28 L32 32 L36 36 Z" fill="rgba(244,246,245,0.35)"/>
+                <text x="32" y="4" fill="#f4f6f5" font-size="6" text-anchor="middle" font-family="JetBrains Mono">N</text>
+              </svg>
+              <div class="studio-mono" style="font-size:0.56rem;color:rgba(244,246,245,0.5);">9°35'N 76°58'E</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Header Row for Live Explorer -->
+<div class="gb-page-top gb-reveal d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3" id="mapExplorer">
+  <div>
+    <h2 class="fw-bold mb-1" style="letter-spacing:-0.025em;">Live Kuttikkanam Map &amp; Route Explorer</h2>
+    <p class="text-muted small mb-0">
+      <i class="bi bi-geo-alt-fill text-success me-1"></i>{{ PILOT_PLACE }}, {{ PILOT_VILLAGE }} Village, {{ PILOT_TALUK }} Taluk, {{ PILOT_DISTRICT }} District, Kerala
+      <span class="mx-2 text-secondary">•</span>
+      Click <strong>anywhere on the map</strong> to inspect terrain, live weather &amp; nearby amenities — pick a place to draw its road route.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if ml_meta and ml_meta.ok %}
+      <span class="badge bg-primary-subtle text-primary-emphasis border px-3 py-2 align-self-center">
+        <i class="bi bi-cpu me-1"></i>K-Means k={{ ml_meta.k }} • Silhouette {{ ml_meta.silhouette_score }}
+      </span>
+    {% endif %}
+    <a href="{% url 'compare_plots' %}" class="btn btn-outline-gb btn-sm px-3">
+      <i class="bi bi-columns-gap me-1"></i>Compare Plots
+    </a>
+  </div>
+</div>
+
+<!-- Aligned Compact Filter Bar -->
+<div class="gb-filter-card gb-reveal gb-reveal-delay-1 mb-3">
+  <form method="get" action="#mapExplorer" class="row g-2 align-items-end">
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Keyword</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Search listings...">
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Block / Survey</label>
+      <input type="text" name="survey" value="{{ filters.survey }}" class="form-control form-control-sm" placeholder="e.g., 104/1A">
+    </div>
+    <div class="col-6 col-md-4 col-lg-1">
+      <label class="form-label">Max ₹/¢</label>
+      <input type="number" name="max_price" value="{{ filters.max_price }}" class="form-control form-control-sm" placeholder="Any">
+    </div>
+    <div class="col-6 col-md-3 col-lg-1">
+      <label class="form-label">Min ¢</label>
+      <input type="number" name="min_area" value="{{ filters.min_area }}" class="form-control form-control-sm" placeholder="Any">
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+      <label class="form-label">Suitability</label>
+      <select name="category" class="form-select form-select-sm">
+        {% for c in categories %}
+          <option value="{{ c.category }}" {% if c.category == selected_category %}selected{% endif %}>{{ c.get_category_display }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-1">
+      <label class="form-label">Water</label>
+      <select name="water" class="form-select form-select-sm">
+        <option value="">Any</option>
+        <option value="ANY_WATER" {% if filters.water == 'ANY_WATER' %}selected{% endif %}>Yes</option>
+        <option value="BOTH" {% if filters.water == 'BOTH' %}selected{% endif %}>Both</option>
+        <option value="WELL" {% if filters.water == 'WELL' %}selected{% endif %}>Well</option>
+        <option value="PIPE" {% if filters.water == 'PIPE' %}selected{% endif %}>Pipe</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-1">
+      <label class="form-label">Power</label>
+      <select name="electricity" class="form-select form-select-sm">
+        <option value="">Any</option>
+        <option value="AVAILABLE" {% if filters.electricity == 'AVAILABLE' %}selected{% endif %}>On-Site</option>
+        <option value="NEARBY" {% if filters.electricity == 'NEARBY' %}selected{% endif %}>Nearby</option>
+      </select>
+    </div>
+    <div class="col-12 col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-gb btn-sm flex-grow-1"><i class="bi bi-funnel me-1"></i>Apply</button>
+      <a href="{% url 'home' %}#mapExplorer" class="btn btn-light border btn-sm" title="Reset filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+</div>
+
+<!-- Main Split-View Geospatial Workstation (100% Intact) -->
+<div class="row g-3 mb-4 gb-reveal gb-reveal-delay-2">
+  <div class="col-lg-8">
+    <div class="gb-map-perspective-stage">
+      <div class="gb-map-frame" id="exploreMapFrame">
+        <div id="exploreMap" class="gb-map-container"></div>
+        <div id="routePill" class="gb-route-pill d-none"></div>
+        <div class="gb-map-floating-tools">
+          <button type="button" class="btn btn-sm" id="btnToggle3D">
+            <i class="bi bi-badge-3d me-1"></i>3D View
+          </button>
+          <button type="button" class="btn btn-sm" id="btnZoomFull">
+            <i class="bi bi-arrows-fullscreen me-1"></i>Full Kuttikkanam
+          </button>
+          <button type="button" class="btn btn-sm" id="btnZoomSat">
+            <i class="bi bi-globe-asia-australia me-1"></i>Satellite Close-Up
+          </button>
+          <button type="button" class="btn btn-sm d-none" id="btnClearRoute">
+            <i class="bi bi-x-circle me-1"></i>Clear Route
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="gb-inspector">
+      <div class="gb-inspector-header d-flex justify-content-between align-items-center">
+        <div style="min-width:0;">
+          <div class="small opacity-75">Live Location Inspector</div>
+          <h6 class="fw-bold mb-0 text-truncate" id="inspTitle">Click anywhere on the map</h6>
+        </div>
+        <i class="bi bi-crosshair fs-4 opacity-75 ms-2"></i>
+      </div>
+      <div class="gb-inspector-body" id="inspBody">
+        <div class="text-center py-4">
+          <div class="text-success mb-2"><i class="bi bi-pin-map-fill fs-1"></i></div>
+          <h6 class="fw-bold mb-1">Interactive Area &amp; Route Explorer</h6>
+          <p class="small text-muted mb-3">
+            Select any point in <strong>Kuttikkanam</strong> to inspect:
+          </p>
+          <ul class="list-unstyled small text-start mx-auto" style="max-width:270px;">
+            <li class="mb-2"><i class="bi bi-cloud-sun text-warning me-2"></i>Live weather, elevation, slope &amp; soil lookup</li>
+            <li class="mb-2"><i class="bi bi-grid-2x2-gap text-success me-2"></i>Categorized nearby <strong>Hospitals, Schools, Markets &amp; Transit</strong></li>
+            <li class="mb-2"><i class="bi bi-sign-turn-right text-primary me-2"></i>Click any place to draw its exact <strong>OSRM road route</strong></li>
+            <li class="mb-0"><i class="bi bi-camera text-secondary me-2"></i>Satellite aerial close-up &amp; 360° Street View</li>
+          </ul>
+          <button type="button" class="btn btn-gb btn-sm mt-3 px-3" id="btnInspectCenter">
+            <i class="bi bi-geo-alt me-1"></i>Inspect Kuttikkanam Town
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gb-disclaimer mb-4 gb-reveal">
+  <i class="bi bi-exclamation-triangle-fill me-1"></i>
+  <strong>Notice:</strong> {{ SUITABILITY_DISCLAIMER }}
+</div>
+
+<!-- Approved Real Listings Grid -->
+<div class="d-flex justify-content-between align-items-center mb-3 gb-reveal">
+  <h5 class="fw-bold mb-0">Approved Land Listings <span class="text-muted fw-normal">({{ plots|length }})</span></h5>
+  <a href="{% url 'register_agent' %}" class="btn btn-outline-gb btn-sm">
+    <i class="bi bi-person-badge me-1"></i>Apply as Agent to List Land
+  </a>
+</div>
+
+<div class="row g-3 gb-reveal gb-reveal-delay-1">
+  {% for item in plots %}
+    {% with p=item.plot a=item.analysis %}
+      <div class="col-md-6 col-lg-4">
+        <div class="gb-card gb-plot-card h-100 d-flex flex-column">
+          {% if p.primary_image %}
+            <img src="{{ p.primary_image.image_path.url }}" alt="{{ p.title }}" class="gb-plot-img">
+          {% else %}
+            <div class="gb-plot-img bg-success-subtle d-flex align-items-center justify-content-center text-success">
+              <i class="bi bi-image fs-1"></i>
+            </div>
+          {% endif %}
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <span class="badge bg-light text-dark border small">Blk {{ p.block_number }} / Sy {{ p.survey_number }}</span>
+              {% if item.cat_rating == 'PASS' %}
+                <span class="badge badge-pass">{{ selected_category }}: {{ item.cat_score }}</span>
+              {% elif item.cat_rating == 'WARNING' %}
+                <span class="badge badge-warning-soft">{{ selected_category }}: {{ item.cat_score }}</span>
+              {% elif item.cat_rating == 'FAIL' %}
+                <span class="badge badge-fail">{{ selected_category }}: {{ item.cat_score }}</span>
+              {% endif %}
+            </div>
+            <h6 class="fw-bold mb-1">{{ p.title }}</h6>
+            <div class="text-success fw-bold mb-1">
+              ₹{{ p.price_per_cent|floatformat:0|intcomma }} / cent
+              <span class="text-muted fw-normal small">• {{ p.area_cents }} cents</span>
+            </div>
+            <div class="small text-muted mb-2">Total: <strong>₹{{ p.total_price|floatformat:0|intcomma }}</strong></div>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% if a %}
+                <span class="badge {% if a.landslide_risk == 'LOW' %}badge-low{% elif a.landslide_risk == 'MODERATE' %}badge-moderate{% else %}badge-high{% endif %}">
+                  Landslide: {{ a.landslide_risk }}
+                </span>
+                {% if a.cluster %}
+                  <span class="badge bg-primary-subtle text-primary-emphasis border">
+                    <i class="bi bi-cpu me-1"></i>Cluster {{ a.cluster.cluster_id }}
+                  </span>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="mt-auto d-flex gap-2">
+              <a href="{% url 'plot_detail' p.plot_id %}?category={{ selected_category }}" class="btn btn-gb btn-sm flex-grow-1">View Analysis</a>
+              <button type="button" class="btn btn-outline-primary btn-sm" title="Inspect nearby amenities & routes"
+                      onclick="inspectLocation({{ p.latitude }}, {{ p.longitude }}, '{{ p.title|escapejs }}')">
+                <i class="bi bi-compass"></i>
+              </button>
+              <a href="{% url 'compare_plots' %}?ids={{ p.plot_id }}" class="btn btn-light border btn-sm" title="Compare"><i class="bi bi-columns-gap"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endwith %}
+  {% empty %}
+    <div class="col-12">
+      <div class="gb-card p-4 text-center">
+        <i class="bi bi-buildings text-success fs-2 mb-2 d-block"></i>
+        <h6 class="fw-bold mb-1">No Approved Land Listings Published Yet</h6>
+        <p class="text-muted small mb-3">
+          Click <strong>anywhere on the Kuttikkanam map above</strong> to inspect real elevation, live weather, aerial satellite buildings, and categorized nearby amenities on demand.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a href="{% url 'register_agent' %}" class="btn btn-gb btn-sm px-3"><i class="bi bi-person-badge me-1"></i>Join as Agent</a>
+          <a href="{% url 'find_agents' %}" class="btn btn-outline-gb btn-sm px-3">Verified Agents Directory</a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Inline quick-search smoothly scrolls down to #mapExplorer
+  document.getElementById("heroSearchForm")?.addEventListener("submit", () => {
+    setTimeout(() => {
+      document.getElementById("mapExplorer")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  });
+
+  // Zero-lag 60fps CSS 3D Mouse-Parallax Tilt (disabled automatically on touch devices)
+  (function init3DTerrainParallax() {
+    const hero = document.getElementById("studioHero");
+    const scene = document.getElementById("studio3dScene");
+    if (!hero || !scene || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null;
+
+    function animate() {
+      curX += (targetX - curX) * 0.1;
+      curY += (targetY - curY) * 0.1;
+      scene.style.transform = `rotateY(${curX.toFixed(2)}deg) rotateX(${curY.toFixed(2)}deg)`;
+      if (Math.abs(targetX - curX) > 0.02 || Math.abs(targetY - curY) > 0.02) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = null;
+      }
+    }
+
+    hero.addEventListener("mousemove", (e) => {
+      const rect = hero.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * 100;
+      const py = ((e.clientY - rect.top) / rect.height) * 100;
+      hero.style.setProperty("--mx", `${px.toFixed(1)}%`);
+      hero.style.setProperty("--my", `${py.toFixed(1)}%`);
+      const nx = px / 100 - 0.5;
+      const ny = py / 100 - 0.5;
+      targetX = nx * 12;
+      targetY = -ny * 9;
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    }, { passive: true });
+
+    hero.addEventListener("mouseleave", () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    });
+  })();
+
+  // Existing Working Kuttikkanam Leaflet Map & On-Demand Live Location Inspector
+  const plotMarkers = {{ map_markers_json|safe }};
+  const map = createLockedKuttikkanamMap("exploreMap", 9.5850, 76.9730, 14);
+  const routeGroup = createRouteLayerGroup(map);
+  let selectedPin = null;
+  let lastCoords = { lat: 9.5831, lng: 76.9718 };
+  let currentPoiData = null;
+  let activeCategory = "hospital";
+
+  const CATEGORY_META = {
+    hospital: { label: "Hospitals", icon: "bi-hospital", color: "#dc2626" },
+    school:   { label: "Schools", icon: "bi-mortarboard", color: "#2563eb" },
+    market:   { label: "Markets & Shops", icon: "bi-shop", color: "#0f5132" },
+    transit:  { label: "Transit & Essentials", icon: "bi-bus-front", color: "#7c3aed" },
+  };
+
+  const routePill = document.getElementById("routePill");
+  const btnClearRoute = document.getElementById("btnClearRoute");
+  const inspTitle = document.getElementById("inspTitle");
+  const inspBody = document.getElementById("inspBody");
+
+  function markerColor(rating) {
+    if (rating === "PASS") return "#059669";
+    if (rating === "WARNING") return "#d97706";
+    if (rating === "FAIL") return "#dc2626";
+    return "#0f5132";
+  }
+
+  plotMarkers.forEach((m) => {
+    const circle = L.circleMarker([m.lat, m.lng], {
+      radius: 10,
+      color: "#ffffff",
+      weight: 2.5,
+      fillColor: markerColor(m.rating),
+      fillOpacity: 0.94,
+    }).addTo(map);
+
+    circle.on("click", (e) => {
+      L.DomEvent.stopPropagation(e);
+      inspectLocation(m.lat, m.lng, m.title, m);
+    });
+
+    circle.bindTooltip(`<strong>${m.title}</strong><br>${m.area_cents} cents • ₹${Number(m.price_per_cent).toLocaleString()}/¢`);
+  });
+
+  function clearActiveRoute() {
+    routeGroup.clearLayers();
+    routePill.classList.add("d-none");
+    btnClearRoute.classList.add("d-none");
+    document.querySelectorAll(".gb-poi-btn.active").forEach((b) => b.classList.remove("active"));
+  }
+
+  function showRouteBanner(label, routeData) {
+    if (!routeData) {
+      clearActiveRoute();
+      return;
+    }
+    const modeLabel = routeData.mode === "road" ? "OSRM road" : "Direct line";
+    routePill.innerHTML =
+      `<div class="fw-bold"><i class="bi bi-sign-turn-right-fill text-info me-1"></i>${label}</div>` +
+      `<div class="small opacity-90">${routeData.distance_km} km • ~${routeData.duration_min} min drive <span class="opacity-75">(${modeLabel})</span></div>`;
+    routePill.classList.remove("d-none");
+    btnClearRoute.classList.remove("d-none");
+  }
+
+  function renderSelectedCategoryList() {
+    const listContainer = document.getElementById("poiListContainer");
+    if (!listContainer || !currentPoiData) return;
+
+    const meta = CATEGORY_META[activeCategory];
+    const items = (currentPoiData.pois && currentPoiData.pois[activeCategory]) || [];
+    if (!items.length) {
+      listContainer.innerHTML = `
+        <div class="border rounded-3 p-3 text-center text-muted small bg-light">
+          No ${meta.label.toLowerCase()} found near this spot.
+        </div>`;
+      return;
+    }
+
+    listContainer.innerHTML = items.map((p) => `
+      <button type="button" class="gb-poi-btn"
+              data-lat="${p.lat}" data-lng="${p.lng}"
+              data-name="${p.name.replace(/"/g, '&quot;')}"
+              data-color="${meta.color}"
+              data-origin-lat="${currentPoiData.lat}"
+              data-origin-lng="${currentPoiData.lng}">
+        <div class="me-2" style="min-width:0;">
+          <div class="fw-semibold small text-truncate">${p.name}</div>
+          <div class="text-muted" style="font-size:0.72rem;">${p.category}</div>
+        </div>
+        <div class="text-end flex-shrink-0">
+          <span class="badge bg-light text-dark border d-block mb-1">${p.straight_km} km</span>
+          <span class="gb-route-cta">Route →</span>
+        </div>
+      </button>
+    `).join("");
+
+    listContainer.querySelectorAll(".gb-poi-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        drawRouteTo(
+          parseFloat(btn.dataset.originLat),
+          parseFloat(btn.dataset.originLng),
+          parseFloat(btn.dataset.lat),
+          parseFloat(btn.dataset.lng),
+          btn.dataset.name,
+          btn.dataset.color,
+          btn
+        );
+      });
+    });
+  }
+
+  async function drawRouteTo(originLat, originLng, destLat, destLng, name, color = "#0f5132", btnEl = null) {
+    document.querySelectorAll(".gb-poi-btn.active").forEach((b) => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    routePill.innerHTML = `<i class="bi bi-hourglass-split me-1"></i>Calculating road route to ${name}...`;
+    routePill.classList.remove("d-none");
+
+    try {
+      const resp = await fetch(`/api/route/?from_lat=${originLat}&from_lng=${originLng}&to_lat=${destLat}&to_lng=${destLng}`);
+      const rt = await resp.json();
+      if (rt.ok) {
+        drawGoogleStyleRoute(map, routeGroup, rt, name, destLat, destLng, color);
+        showRouteBanner(name, rt);
+      }
+    } catch (err) {
+      routePill.innerHTML = "Could not load route right now.";
+    }
+  }
+
+  async function inspectLocation(lat, lng, label = null, plotObj = null) {
+    lastCoords = { lat, lng };
+    clearActiveRoute();
+
+    if (selectedPin) map.removeLayer(selectedPin);
+    selectedPin = L.marker([lat, lng], { icon: createRadarPulseIcon() }).addTo(map);
+    map.flyTo([lat, lng], Math.max(map.getZoom(), 15), { duration: 1.1, easeLinearity: 0.25 });
+    inspTitle.textContent = label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    inspBody.innerHTML = `
+      <div class="text-center py-5 text-muted">
+        <div class="spinner-border text-success mb-2" role="status"></div>
+        <div class="small fw-semibold">Loading terrain, weather &amp; nearby places...</div>
+      </div>
+    `;
+
+    try {
+      const resp = await fetch(`/api/location-insights/?lat=${lat}&lng=${lng}`);
+      const data = await resp.json();
+      if (!data.ok) {
+        inspBody.innerHTML = `<div class="alert alert-warning small">${data.error}</div>`;
+        return;
+      }
+      currentPoiData = data;
+
+      let plotBlock = "";
+      if (plotObj) {
+        plotBlock = `
+          <div class="border rounded-3 overflow-hidden mb-3">
+            ${plotObj.image_url ? `<img src="${plotObj.image_url}" class="w-100" style="height:125px;object-fit:cover;" alt="">` : ""}
+            <div class="p-2 bg-light small">
+              <div class="fw-bold">${plotObj.title}</div>
+              <div>${plotObj.area_cents} cents • <strong class="text-success">₹${Number(plotObj.price_per_cent).toLocaleString()}/¢</strong></div>
+              <a href="/plots/${plotObj.id}/" class="btn btn-gb btn-sm w-100 mt-2">Open Full Plot Report</a>
+            </div>
+          </div>
+        `;
+      }
+
+      const weatherText = data.weather && data.weather.ok
+        ? `${data.weather.temperature_c}°C • ${data.weather.condition}`
+        : "Unavailable";
+
+      const tabHtml = Object.entries(CATEGORY_META).map(([key, meta]) => {
+        const count = ((data.pois && data.pois[key]) || []).length;
+        return `
+          <button type="button" class="gb-poi-tab ${key === activeCategory ? 'active' : ''}" data-cat="${key}">
+            <i class="bi ${meta.icon}"></i>
+            <span>${meta.label.split(' ')[0]}</span>
+            <span class="opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join("");
+
+      inspBody.innerHTML = `
+        <div class="insp-anim">${plotBlock}</div>
+        <div class="row g-2 mb-2 insp-anim insp-anim-d1">
+          <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Elevation (DEM)</div><div class="gb-metric-value">${data.elevation_m ?? "—"} m</div></div></div>
+          <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Est. Slope</div><div class="gb-metric-value">${data.slope_deg ?? "—"}°</div></div></div>
+          <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Live Weather</div><div class="gb-metric-value" style="font-size:0.8rem;">${weatherText}</div></div></div>
+          <div class="col-6"><div class="gb-metric-tile"><div class="gb-metric-label">Nearest Town</div><div class="gb-metric-value">${data.town.effective_km} km</div></div></div>
+        </div>
+        <div class="small text-muted mb-2 px-1 insp-anim insp-anim-d2"><strong class="text-white">Soil Lookup:</strong> ${data.soil_type}</div>
+        <div class="row g-2 mb-3 insp-anim insp-anim-d2">
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-gb btn-sm w-100" id="inspSatBtn">
+              <i class="bi bi-globe-asia-australia me-1"></i>Aerial Buildings
+            </button>
+          </div>
+          <div class="col-6">
+            <a href="${data.street_view_url}" target="_blank" rel="noopener" class="btn btn-studio-ghost btn-sm w-100">
+              <i class="bi bi-street-view me-1"></i>360° Street View
+            </a>
+          </div>
+        </div>
+        <hr class="my-2">
+        <div class="d-flex justify-content-between align-items-center mb-2 insp-anim insp-anim-d3">
+          <span class="small fw-bold text-white">Nearby Important Places</span>
+          <span class="text-muted" style="font-size:0.72rem;">Click a place for route</span>
+        </div>
+        <div class="gb-poi-tabs mb-2 insp-anim insp-anim-d3" id="poiCategoryTabs">${tabHtml}</div>
+        <div id="poiListContainer" class="insp-anim insp-anim-d3"></div>
+      `;
+
+      document.getElementById("inspSatBtn")?.addEventListener("click", () => {
+        switchMapToSatellite(map, lat, lng, 19);
+      });
+
+      document.querySelectorAll("#poiCategoryTabs .gb-poi-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#poiCategoryTabs .gb-poi-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeCategory = tab.dataset.cat;
+          renderSelectedCategoryList();
+        });
+      });
+
+      renderSelectedCategoryList();
+    } catch (err) {
+      inspBody.innerHTML = `<div class="alert alert-danger small">Could not reach location service. Please try again.</div>`;
+    }
+  }
+
+  map.on("click", (e) => {
+    inspectLocation(e.latlng.lat, e.latlng.lng);
+  });
+
+  const mapFrameEl = document.getElementById("exploreMapFrame");
+  const btnToggle3D = document.getElementById("btnToggle3D");
+  btnToggle3D.addEventListener("click", () => {
+    const active = mapFrameEl.classList.toggle("is-3d-tilted");
+    btnToggle3D.classList.toggle("active-3d", active);
+    btnToggle3D.innerHTML = active
+      ? '<i class="bi bi-square me-1"></i>2D Flat'
+      : '<i class="bi bi-badge-3d me-1"></i>3D View';
+  });
+
+  document.getElementById("btnZoomFull").addEventListener("click", () => {
+    map.flyToBounds(KUTTIKKANAM_BOUNDS, { duration: 1.1, easeLinearity: 0.25 });
+  });
+  document.getElementById("btnZoomSat").addEventListener("click", () => {
+    switchMapToSatellite(map, lastCoords.lat, lastCoords.lng, 18);
+  });
+  document.getElementById("btnInspectCenter").addEventListener("click", () => {
+    inspectLocation(9.5831, 76.9718, "Kuttikkanam Town Center");
+  });
+  btnClearRoute.addEventListener("click", clearActiveRoute);
+</script>
+{% endblock %}

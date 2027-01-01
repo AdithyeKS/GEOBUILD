@@ -1,0 +1,486 @@
+/* Architectural GIS Studio Theme — GeoBuild (Kuttikkanam Pilot) */
+:root {
+  --studio-bg-deep: #0b1311;
+  --studio-bg-mid: #121e1a;
+  --studio-surface: rgba(18, 30, 26, 0.72);
+  --studio-border: rgba(244, 246, 245, 0.12);
+  --studio-gold: #e09153;
+  --studio-gold-hover: #ee9e60;
+  --studio-emerald: #28b485;
+  --studio-ink: #f4f6f5;
+  --studio-muted: #9cb0a7;
+}
+
+/* Typography Upgrade */
+body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, .studio-heading {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.studio-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Floating Glassmorphic Dark Navbar */
+.studio-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  padding: 0.75rem 1rem 0;
+  pointer-events: none;
+  transition: padding 0.25s ease;
+}
+
+.studio-navbar {
+  pointer-events: auto;
+  max-width: 1320px;
+  margin: 0 auto;
+  background: rgba(11, 19, 17, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 246, 245, 0.13);
+  border-radius: 16px;
+  padding: 0.55rem 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.studio-nav-wrap.scrolled .studio-navbar {
+  background: rgba(11, 19, 17, 0.94);
+  border-color: rgba(224, 145, 83, 0.28);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+}
+
+.studio-brand-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--studio-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.studio-brand-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  color: var(--studio-muted);
+  text-transform: uppercase;
+}
+
+.studio-navbar .nav-link {
+  color: rgba(244, 246, 245, 0.78) !important;
+  font-weight: 500;
+  font-size: 0.87rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: 9px;
+  position: relative;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.studio-navbar .nav-link:hover,
+.studio-navbar .nav-link.active {
+  color: var(--studio-ink) !important;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.studio-navbar .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0.78rem;
+  right: 0.78rem;
+  bottom: 2px;
+  height: 2px;
+  background: var(--studio-gold);
+  border-radius: 2px;
+}
+
+.btn-studio-gold {
+  background: linear-gradient(135deg, #e79e64 0%, #d47c3c 100%);
+  color: #0b1311 !important;
+  border: 0;
+  font-weight: 700;
+  font-size: 0.84rem;
+  border-radius: 10px;
+  padding: 0.5rem 1.05rem;
+  box-shadow: 0 6px 18px rgba(224, 145, 83, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-studio-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(224, 145, 83, 0.42);
+}
+
+.btn-studio-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--studio-ink) !important;
+  border: 1px solid rgba(244, 246, 245, 0.18);
+  font-weight: 600;
+  font-size: 0.84rem;
+  border-radius: 10px;
+  padding: 0.48rem 0.95rem;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-studio-ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(224, 145, 83, 0.45);
+}
+
+/* Full-Bleed Architectural GIS Hero */
+.studio-hero {
+  position: relative;
+  margin-top: -82px;
+  padding-top: 7.4rem;
+  padding-bottom: 4.5rem;
+  background:
+    radial-gradient(circle at 76% 42%, rgba(40, 180, 133, 0.13), transparent 45%),
+    radial-gradient(circle at 22% 75%, rgba(224, 145, 83, 0.08), transparent 38%),
+    linear-gradient(145deg, #0b1311 0%, #0f1a16 55%, #121e1a 100%);
+  color: var(--studio-ink);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(244, 246, 245, 0.09);
+}
+
+.studio-hero-contours {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: 720px 720px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='720' viewBox='0 0 720 720'%3E%3Cg fill='none' stroke='%23e8f0ec' stroke-width='1.1'%3E%3Cpath d='M-40 120 C120 40 260 220 420 140 S660 20 760 110'/%3E%3Cpath d='M-40 165 C140 80 280 250 440 170 S650 65 760 155'/%3E%3Cpath d='M-40 215 C155 125 290 295 455 210 S665 115 760 205'/%3E%3Cpath d='M-40 420 C120 320 260 510 430 410 S660 320 760 415'/%3E%3Cpath d='M-40 470 C135 370 280 540 450 455 S660 365 760 460'/%3E%3Cpath d='M-40 520 C145 430 295 585 465 500 S665 415 760 510'/%3E%3Cpath d='M120 680 C210 560 390 610 520 700'/%3E%3Cellipse cx='540' cy='270' rx='150' ry='92' transform='rotate(-12 540 270)'/%3E%3Cellipse cx='540' cy='270' rx='105' ry='62' transform='rotate(-12 540 270)'/%3E%3Cellipse cx='540' cy='270' rx='62' ry='35' transform='rotate(-12 540 270)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.studio-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--studio-muted);
+  margin-bottom: 1.25rem;
+}
+
+.studio-eyebrow-icon {
+  color: var(--studio-gold);
+  font-size: 0.9rem;
+}
+
+.studio-hero-title {
+  font-size: clamp(2.3rem, 4.3vw, 3.7rem);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  color: var(--studio-ink);
+  margin-bottom: 1.2rem;
+}
+
+.studio-gold-text {
+  color: var(--studio-gold);
+}
+
+.studio-hero-sub {
+  font-size: 1.01rem;
+  line-height: 1.66;
+  color: rgba(244, 246, 245, 0.72);
+  max-width: 520px;
+  margin-bottom: 1.8rem;
+}
+
+/* Inline Quick Search Bar */
+.studio-search-shell {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 246, 245, 0.16);
+  border-radius: 14px;
+  padding: 0.42rem 0.45rem 0.42rem 0.95rem;
+  max-width: 515px;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.studio-search-shell:focus-within {
+  border-color: rgba(224, 145, 83, 0.65);
+  box-shadow: 0 0 0 4px rgba(224, 145, 83, 0.12);
+}
+
+.studio-search-shell input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--studio-ink);
+  font-size: 0.92rem;
+}
+
+.studio-search-shell input::placeholder {
+  color: rgba(156, 176, 167, 0.8);
+}
+
+/* Compact Bottom Metric Strip */
+.studio-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+  max-width: 560px;
+}
+
+.studio-metric-item {
+  border-left: 1px solid rgba(244, 246, 245, 0.12);
+  padding-left: 0.7rem;
+}
+
+.studio-metric-item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.studio-metric-top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--studio-ink);
+  white-space: nowrap;
+}
+
+.studio-dot-gold {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--studio-gold);
+  flex-shrink: 0;
+}
+
+.studio-dot-emerald {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--studio-emerald);
+  flex-shrink: 0;
+}
+
+.studio-metric-cap {
+  font-size: 0.69rem;
+  color: var(--studio-muted);
+  margin-top: 0.1rem;
+  line-height: 1.25;
+}
+
+/* Zero-Lag Pure CSS 3D Isometric Terrain Stage */
+.studio-3d-viewport {
+  position: relative;
+  perspective: 1200px;
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-3d-scene {
+  position: relative;
+  width: 100%;
+  max-width: 650px;
+  aspect-ratio: 16 / 10;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.18s ease-out;
+}
+
+/* Ambient gentle 3D float + cursor spotlight glow on Hero */
+.studio-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    480px circle at var(--mx, 72%) var(--my, 45%),
+    rgba(40, 180, 133, 0.14),
+    rgba(224, 145, 83, 0.06) 36%,
+    transparent 70%
+  );
+  transition: opacity 0.4s ease;
+}
+
+@keyframes studioAmbientFloat {
+  0%, 100% { transform: translateZ(18px) translateY(0px); }
+  50% { transform: translateZ(26px) translateY(-11px); }
+}
+
+.studio-terrain-layer {
+  position: absolute;
+  inset: -4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(18px);
+  animation: studioAmbientFloat 6.4s ease-in-out infinite;
+}
+
+.studio-terrain-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  mix-blend-mode: lighten;
+  filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.55));
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Fallback subtle CSS diamond contour plate if image unavailable */
+.studio-terrain-fallback {
+  width: 78%;
+  height: 78%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(40, 180, 133, 0.35), rgba(11, 19, 17, 0.9) 70%);
+  border: 1.5px solid rgba(224, 145, 83, 0.45);
+  border-radius: 26px;
+  transform: rotateX(55deg) rotateZ(-42deg);
+  box-shadow: 0 36px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Floating Glassmorphic Telemetry Badges at distinct Z depths */
+.studio-badge-3d {
+  position: absolute;
+  background: rgba(13, 22, 19, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 246, 245, 0.18);
+  border-radius: 12px;
+  padding: 0.65rem 0.9rem;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+
+.studio-badge-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.61rem;
+  letter-spacing: 0.08em;
+  color: var(--studio-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.16rem;
+}
+
+.studio-badge-value {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--studio-ink);
+  white-space: nowrap;
+}
+
+.studio-badge-slope {
+  top: 7%;
+  right: 1%;
+  transform: translateZ(62px);
+  border-color: rgba(224, 145, 83, 0.38);
+}
+
+.studio-badge-elev {
+  top: 38%;
+  right: -2%;
+  transform: translateZ(46px);
+  border-color: rgba(244, 246, 245, 0.22);
+}
+
+.studio-badge-safety {
+  bottom: 9%;
+  left: 4%;
+  transform: translateZ(72px);
+  border-color: rgba(40, 180, 133, 0.45);
+}
+
+.studio-badge-pin {
+  top: 40%;
+  left: 44%;
+  transform: translateZ(82px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(11, 19, 17, 0.88);
+  border: 1px solid rgba(224, 145, 83, 0.65);
+}
+
+.studio-compass {
+  position: absolute;
+  bottom: 2%;
+  right: 2%;
+  transform: translateZ(26px);
+  opacity: 0.72;
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Smooth 3D Scroll Reveal */
+.gb-reveal {
+  opacity: 0;
+  transform: perspective(1200px) rotateX(10deg) translateY(36px) scale(0.97);
+  transform-origin: center top;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gb-reveal.visible {
+  opacity: 1;
+  transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .studio-terrain-layer {
+    animation: none;
+  }
+}
+
+.gb-reveal-delay-1 { transition-delay: 0.08s; }
+.gb-reveal-delay-2 { transition-delay: 0.16s; }
+.gb-reveal-delay-3 { transition-delay: 0.24s; }
+
+/* Mobile & Touch Safety */
+@media (max-width: 991.98px) {
+  .studio-hero {
+    padding-top: 6.4rem;
+    padding-bottom: 3rem;
+  }
+  .studio-metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-metric-item:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .studio-3d-viewport {
+    min-height: 320px;
+    margin-top: 1.5rem;
+  }
+  .studio-badge-slope { top: 2%; right: 0; }
+  .studio-badge-elev { top: 36%; right: 0; }
+  .studio-badge-safety { bottom: 2%; left: 0; }
+  .studio-badge-pin { top: 44%; left: 36%; }
+}
+
+@media (hover: none) {
+  .studio-3d-scene {
+    transform: none !important;
+  }
+}
