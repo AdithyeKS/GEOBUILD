@@ -58,9 +58,27 @@ main,
 .text-success { color: #34d399 !important; }
 .bg-light { background-color: rgba(255, 255, 255, 0.05) !important; color: var(--gb-ink) !important; }
 .bg-white { background-color: var(--gb-surface) !important; color: var(--gb-ink) !important; }
+.bg-secondary-subtle { background-color: rgba(148, 163, 184, 0.16) !important; color: #cbd5e1 !important; }
+.bg-primary-subtle { background-color: rgba(56, 189, 248, 0.15) !important; color: #7dd3fc !important; }
+.bg-success-subtle { background-color: rgba(40, 180, 133, 0.16) !important; color: #6ee7b7 !important; }
+.bg-warning-subtle { background-color: rgba(224, 145, 83, 0.18) !important; color: #f6b984 !important; }
+.bg-info-subtle { background-color: rgba(56, 189, 248, 0.16) !important; color: #7dd3fc !important; }
+.text-primary-emphasis, .text-info-emphasis { color: #7dd3fc !important; }
+.text-success-emphasis { color: #6ee7b7 !important; }
+.text-warning-emphasis { color: #f6c496 !important; }
+.text-danger-emphasis { color: #fca5a5 !important; }
+.border-success { border-color: rgba(40, 180, 133, 0.45) !important; }
+.border-secondary { border-color: var(--gb-border-strong) !important; }
 .border { border-color: var(--gb-border) !important; }
 .border-bottom, .border-top { border-color: var(--gb-border) !important; }
 hr { border-color: var(--gb-border-strong); opacity: 1; }
+code { color: #f6b984; background: rgba(224, 145, 83, 0.1); padding: 0.1rem 0.35rem; border-radius: 5px; }
+a { color: #6ee7b7; }
+a:hover { color: #f6b984; }
+.list-group-item { background: transparent; color: var(--gb-ink); border-color: var(--gb-border); }
+.progress { background-color: rgba(255, 255, 255, 0.1); border-radius: 999px; }
+.form-check-input { background-color: rgba(11, 19, 17, 0.9); border-color: rgba(255, 255, 255, 0.25); }
+.form-check-input:checked { background-color: var(--gb-gold); border-color: var(--gb-gold); }
 
 /* Dark Surfaces & Cards */
 .gb-card {
@@ -616,6 +634,74 @@ hr { border-color: var(--gb-border-strong); opacity: 1; }
 
 .btn-light.border:hover {
   background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.btn-outline-secondary,
+.btn-outline-dark {
+  color: var(--gb-ink-soft);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+}
+.btn-outline-secondary:hover,
+.btn-outline-dark:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.btn-outline-primary {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.08);
+  border-radius: 10px;
+}
+.btn-outline-primary:hover {
+  color: #0b1311;
+  background: #7dd3fc;
+  border-color: #7dd3fc;
+}
+
+.btn-outline-success {
+  color: #6ee7b7;
+  border-color: rgba(40, 180, 133, 0.45);
+  background: rgba(40, 180, 133, 0.08);
+  border-radius: 10px;
+}
+.btn-outline-success:hover {
+  color: #0b1311;
+  background: #28b485;
+  border-color: #28b485;
+}
+
+.btn-outline-danger {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 10px;
+}
+.btn-outline-danger:hover {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.btn-outline-warning {
+  color: #f6b984;
+  border-color: rgba(224, 145, 83, 0.48);
+  background: rgba(224, 145, 83, 0.08);
+  border-radius: 10px;
+}
+.btn-outline-warning:hover {
+  color: #0b1311;
+  background: var(--gb-gold);
+  border-color: var(--gb-gold);
+}
+
+.alert-secondary {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
 }
 
 /* Override Bootstrap muted alerts gently on dark surfaces */

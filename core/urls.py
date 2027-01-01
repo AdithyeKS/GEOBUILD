@@ -9,7 +9,6 @@ urlpatterns = [
     # Public Architectural GIS Studio Home & Live Explorer
     path("", user_views.home_map_view, name="home"),
     path("explore/", user_views.home_map_view, name="explore"),
-    path("overview/", user_views.landing_view, name="landing"),
     path("plots/<int:plot_id>/", user_views.plot_detail_view, name="plot_detail"),
     path("plots/<int:plot_id>/pdf/", user_views.plot_pdf_report_view, name="plot_pdf_report"),
     path("compare/", user_views.compare_plots_view, name="compare_plots"),

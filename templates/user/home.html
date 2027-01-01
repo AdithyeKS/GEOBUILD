@@ -63,15 +63,17 @@
             <div class="sb-corner-tag" id="sbCornerTag">SCENE 01 / 04 • PIN &amp; LOCATE</div>
 
             <div class="sb-camera">
-              <!-- Base Frame: Raw Kuttikkanam Terrain -->
-              <img src="{% static 'img/kuttikkanam-terrain-3d.png' %}?v=9.0"
+              <!-- Base Frame: Raw Kuttikkanam Terrain (compressed WebP) -->
+              <img src="{% static 'img/kuttikkanam-terrain-3d.webp' %}?v=11.0"
                    alt="Kuttikkanam raw highland terrain"
-                   class="sb-img sb-img-raw">
+                   class="sb-img sb-img-raw"
+                   decoding="async">
 
-              <!-- Morph Frame: Built Kerala Highland Villa (fallback SVG hidden if image loads) -->
-              <img src="{% static 'img/kuttikkanam_3d_villa.png' %}?v=9.0"
+              <!-- Morph Frame: Built Kerala Highland Villa (compressed WebP) -->
+              <img src="{% static 'img/kuttikkanam_3d_villa.webp' %}?v=11.0"
                    alt="Finished Kerala Highland Villa"
                    class="sb-img sb-img-villa"
+                   decoding="async"
                    onerror="this.style.display='none'; document.getElementById('sbVillaSvgFallback').classList.remove('d-none');">
 
               <!-- Graceful Fallback Architectural Villa Overlay (only shown if PNG missing) -->

@@ -13,7 +13,6 @@ from core.models import (
     AgentProfile,
     AgentReview,
     Enquiry,
-    HazardLayer,
     LandPlot,
     SuitabilityRule,
 )
@@ -24,31 +23,6 @@ from core.services.ml_clustering import load_ml_metadata
 from core.services.nearest_agent import find_verified_agents
 from core.services.pdf_report import generate_plot_pdf_bytes
 from core.services.suitability import evaluate_rule_for_analysis
-
-
-def landing_view(request):
-    """Flagship public GeoBuild landing page explaining the platform with live MySQL metrics."""
-    live_stats = {
-        "approved_plots": LandPlot.objects.filter(status="APPROVED").count(),
-        "verified_agents": AgentProfile.objects.filter(verification_status="APPROVED").count(),
-        "suitability_rules": SuitabilityRule.objects.count(),
-        "active_hazards": HazardLayer.objects.filter(is_active=True).count(),
-    }
-    featured_plots = (
-        LandPlot.objects.filter(status="APPROVED")
-        .select_related("agent", "geo_analysis")
-        .prefetch_related("images")[:3]
-    )
-    ml_meta = load_ml_metadata()
-    return render(
-        request,
-        "user/landing.html",
-        {
-            "live_stats": live_stats,
-            "featured_plots": featured_plots,
-            "ml_meta": ml_meta,
-        },
-    )
 
 
 def home_map_view(request):

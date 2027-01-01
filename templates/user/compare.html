@@ -10,7 +10,7 @@
     <div class="col-12 small fw-semibold mb-1">Choose up to 3 plots:</div>
     {% for p in approved_plots %}
       <div class="col-md-4">
-        <label class="form-check p-2 border rounded w-100 small bg-white">
+        <label class="form-check p-2 border rounded-3 w-100 small bg-light" style="cursor:pointer;">
           <input class="form-check-input me-2" type="checkbox" name="ids" value="{{ p.plot_id }}"
                  {% if p.plot_id in selected_ids %}checked{% endif %}>
           <strong>{{ p.title }}</strong><br>
